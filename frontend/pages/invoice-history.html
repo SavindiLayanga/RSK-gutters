@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Invoice History | RSK Gutters</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/history.css">
+</head>
+<body>
+
+<div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <h2>RSK <span>GUTTERS</span></h2>
+            <p>Invoice Management</p>
+        </div>
+
+        <nav class="nav-menu">
+
+            <p class="menu-title">MAIN MENU</p>
+
+            <a href="../index.html" class="nav-link">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="create-invoice.html" class="nav-link">
+                <span>＋</span> Create Invoice
+            </a>
+
+            <a href="invoice-history.html" class="nav-link active">
+                <span>▤</span> Invoice History
+            </a>
+
+            <a href="customers.html" class="nav-link">
+                <span>♙</span> Customers
+            </a>
+
+            <p class="menu-title settings-title">PREFERENCES</p>
+
+            <a href="settings.html" class="nav-link">
+                <span>⚙</span> Settings
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>RSK Gutters</p>
+            <small>Invoice Generator v1.0</small>
+        </div>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h2>Invoice History</h2>
+                <p>Manage and view all generated invoices.</p>
+            </div>
+
+            <a href="create-invoice.html" class="create-btn">
+                + Create Invoice
+            </a>
+
+        </header>
+
+        <!-- Summary Cards -->
+        <section class="history-stats">
+
+            <div class="history-stat-card">
+                <p>Total Invoices</p>
+                <h2 id="totalInvoices">0</h2>
+            </div>
+
+            <div class="history-stat-card">
+                <p>Original Invoices</p>
+                <h2 id="originalInvoices">0</h2>
+            </div>
+
+            <div class="history-stat-card">
+                <p>Edited Invoices</p>
+                <h2 id="editedInvoices">0</h2>
+            </div>
+
+            <div class="history-stat-card">
+                <p>Total Invoice Value</p>
+                <h2 id="totalValue">Rs. 0.00</h2>
+            </div>
+
+        </section>
+
+        <!-- Invoice List -->
+        <section class="history-card">
+
+            <div class="history-header">
+                <div>
+                    <h3>All Invoices</h3>
+                    <p>Search and manage your invoice records.</p>
+                </div>
+            </div>
+
+            <!-- Search and Filter -->
+            <div class="history-filters">
+
+                <input
+                    type="search"
+                    id="searchInvoice"
+                    placeholder="Search invoice number or customer..."
+                >
+
+                <select id="statusFilter">
+                    <option value="all">All Status</option>
+                    <option value="ORIGINAL">Original</option>
+                    <option value="EDITED">Edited</option>
+                </select>
+
+                <input
+                    type="date"
+                    id="dateFilter"
+                    aria-label="Filter by invoice date"
+                >
+
+                <button type="button" id="clearFilters">
+                    Clear Filters
+                </button>
+
+            </div>
+
+            <!-- Table -->
+            <div class="history-table-wrapper">
+
+                <table class="history-table">
+
+                    <thead>
+                        <tr>
+                            <th>Invoice No.</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Last Edited</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="invoiceHistoryBody">
+
+                        <tr>
+                            <td colspan="7" class="empty-history">
+                                No invoices found.
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="history-footer">
+                <p id="invoiceCount">Showing 0 invoices</p>
+            </div>
+
+        </section>
+
+        <footer class="footer">
+            © 2026 RSK Gutters. All Rights Reserved.
+            <br>
+            Developed by Savindi Layanga
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="../js/invoice-history.js"></script>
+
+</body>
+</html>
