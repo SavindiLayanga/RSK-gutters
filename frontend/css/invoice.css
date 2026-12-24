@@ -70,12 +70,17 @@ body {
 }
 
 .brand-logo {
-    display: inline-block;
     width: 100%;
-    padding: 15px 5px 5px;
-    border: 4px solid #171717;
-    border-radius: 50% 50% 12px 12px;
-    transform: skew(-3deg);
+    padding: 0;
+    border: none;
+    transform: none;
+}
+
+.brand-logo img {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: contain;
 }
 
 .brand-logo h1 {
