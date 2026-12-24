@@ -110,7 +110,7 @@ invoiceForm.addEventListener("input", function (event) {
 
 });
 
-// Validate and Preview
+ // Validate and Preview
 invoiceForm.addEventListener("submit", function (event) {
 
     event.preventDefault();
@@ -123,28 +123,89 @@ invoiceForm.addEventListener("submit", function (event) {
         document.getElementById("advanced").value
     ) || 0;
 
-    const total = Array.from(
-        document.querySelectorAll(".item-row")
-    ).reduce((sum, row) => {
+    const rows = document.querySelectorAll(".item-row");
 
-        const feet = Number(row.querySelector(".item-feet").value);
-        const price = Number(row.querySelector(".item-price").value);
+    let grandTotal = 0;
 
-        return sum + (feet * price);
+    const items = [];
 
-    }, 0);
+    for (const row of rows) {
+
+        const description = row.querySelector(
+            ".item-description"
+        ).value.trim();
+
+        const feet = Number(
+            row.querySelector(".item-feet").value
+        );
+
+        const price = Number(
+            row.querySelector(".item-price").value
+        );
+
+        if (!description || !Number.isFinite(feet) ||
+            !Number.isFinite(price) || feet <= 0 || price < 0) {
+            alert("Please enter valid item details.");
+            return;
+        }
+
+        const total = feet * price;
+
+        grandTotal += total;
+
+        items.push({
+            description,
+            feet,
+            price,
+            total
+        });
+
+    }
 
     if (discount < 0 || advanced < 0) {
         alert("Discount and Advanced cannot be negative.");
         return;
     }
 
-    if (discount + advanced > total) {
+    if (discount + advanced > grandTotal) {
         alert("Discount and Advanced cannot exceed the total.");
         return;
     }
 
-    alert("Invoice form completed successfully! Preview functionality will be connected in the next phase.");
+    const invoice = {
+        customerName: document.getElementById(
+            "customerName"
+        ).value.trim(),
+
+        address: document.getElementById(
+            "customerAddress"
+        ).value.trim(),
+
+        phone: document.getElementById(
+            "customerPhone"
+        ).value.trim(),
+
+        date: document.getElementById(
+            "invoiceDate"
+        ).value,
+
+        items: items,
+
+        grandTotal: grandTotal,
+
+        discount: discount,
+
+        advanced: advanced,
+
+        subTotal: grandTotal - discount - advanced
+    };
+
+    sessionStorage.setItem(
+        "currentInvoice",
+        JSON.stringify(invoice)
+    );
+
+    window.location.href = "invoice-preview.html";
 
 });
 
