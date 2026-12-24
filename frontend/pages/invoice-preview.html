@@ -1,0 +1,160 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Invoice Preview | RSK Gutters</title>
+
+    <link rel="stylesheet" href="../css/invoice.css">
+</head>
+<body>
+
+    <div class="preview-toolbar">
+        <a href="create-invoice.html" class="back-btn">
+            ← Back to Form
+        </a>
+
+        <div class="toolbar-actions">
+            <button onclick="window.print()" class="print-btn">
+                Print Invoice
+            </button>
+        </div>
+    </div>
+
+    <main class="invoice-page">
+
+        <!-- Header -->
+        <header class="invoice-header">
+
+            <div class="brand-area">
+                <div class="brand-logo">
+                    <!-- Replace with original RSK logo image -->
+                    <h1>RSK</h1>
+                    <h2>GUTTERS</h2>
+                    <p>Build Strong • Stay Dry</p>
+                </div>
+            </div>
+
+            <div class="header-divider"></div>
+
+            <div class="contact-details">
+                <div class="contact-row">
+                    <span class="contact-icon">☎</span>
+                    <strong>077 0095180 / 074 4063752</strong>
+                </div>
+
+                <div class="contact-row">
+                    <span class="contact-icon">◉</span>
+                    <strong>077 0095180 / 074 4063752</strong>
+                </div>
+
+                <div class="contact-row">
+                    <span class="contact-icon">f</span>
+                    <strong>RSK Gutters</strong>
+                </div>
+            </div>
+
+        </header>
+
+        <!-- Invoice Title -->
+        <div class="invoice-title">
+            <div class="title-line"></div>
+            <h2>INVOICE</h2>
+        </div>
+
+        <!-- Customer Details -->
+        <section class="customer-details">
+
+            <p>
+                <strong>CUSTOMER NAME :</strong>
+                <span id="previewCustomerName">-</span>
+            </p>
+
+            <p>
+                <strong>ADDRESS :</strong>
+                <span id="previewAddress">-</span>
+            </p>
+
+            <p>
+                <strong>CONTACT NUMBER :</strong>
+                <span id="previewPhone">-</span>
+            </p>
+
+            <p>
+                <strong>DATE :</strong>
+                <span id="previewDate">-</span>
+            </p>
+
+        </section>
+
+        <!-- Items Table -->
+        <section class="invoice-table-section">
+
+            <table class="invoice-table">
+
+                <thead>
+                    <tr>
+                        <th>ITEM</th>
+                        <th>FEET</th>
+                        <th>PRICE</th>
+                        <th>TOTAL</th>
+                    </tr>
+                </thead>
+
+                <tbody id="previewItems">
+                    <!-- Items added by JavaScript -->
+                </tbody>
+
+                <tfoot>
+                    <tr>
+                        <td><strong>TOTAL</strong></td>
+                        <td></td>
+                        <td></td>
+                        <td id="previewGrandTotal">0.00</td>
+                    </tr>
+                </tfoot>
+
+            </table>
+
+        </section>
+
+        <!-- Payment Summary -->
+        <section class="payment-summary">
+
+            <div class="summary-row">
+                <span>DISCOUNT :</span>
+                <span id="previewDiscount">LKR 0.00</span>
+            </div>
+
+            <div class="summary-row">
+                <span>ADVANCED :</span>
+                <span id="previewAdvanced">LKR 0.00</span>
+            </div>
+
+            <div class="summary-row">
+                <span>SUB TOTAL :</span>
+                <strong id="previewSubTotal">LKR 0.00</strong>
+            </div>
+
+        </section>
+
+        <!-- Customer Signature -->
+        <section class="signature-section">
+            <div class="signature-line"></div>
+            <p>CUSTOMER SIGNATURE</p>
+        </section>
+
+        <!-- Footer -->
+        <footer class="invoice-footer">
+            <p>© 2026 RSK Gutters. All Rights Reserved.</p>
+            <small>Developed by Savindi Layanga</small>
+        </footer>
+
+    </main>
+
+    <script src="../js/invoice-preview.js"></script>
+
+</body>
+</html>
