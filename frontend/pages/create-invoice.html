@@ -1,0 +1,325 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Invoice | RSK Gutters</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/form.css">
+</head>
+<body>
+
+<div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <h2>RSK <span>GUTTERS</span></h2>
+            <p>Invoice Management</p>
+        </div>
+
+        <nav class="nav-menu">
+            <p class="menu-title">MAIN MENU</p>
+
+            <a href="../index.html" class="nav-link">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="create-invoice.html" class="nav-link active">
+                <span>＋</span> Create Invoice
+            </a>
+
+            <a href="invoice-history.html" class="nav-link">
+                <span>▤</span> Invoice History
+            </a>
+
+            <a href="customers.html" class="nav-link">
+                <span>♙</span> Customers
+            </a>
+
+            <p class="menu-title settings-title">PREFERENCES</p>
+
+            <a href="settings.html" class="nav-link">
+                <span>⚙</span> Settings
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>RSK Gutters</p>
+            <small>Invoice Generator v1.0</small>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h2>Create Invoice</h2>
+                <p>Create a new customer invoice.</p>
+            </div>
+
+            <a href="../index.html" class="back-btn">
+                ← Back to Dashboard
+            </a>
+        </header>
+
+        <form id="invoiceForm">
+
+            <!-- Invoice Information -->
+            <section class="form-card">
+
+                <div class="form-section-title">
+                    <h3>Invoice Information</h3>
+                    <p>Basic invoice details</p>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>Invoice Number</label>
+                        <input
+                            type="text"
+                            id="invoiceNumber"
+                            value="DRAFT"
+                            readonly
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>Invoice Date</label>
+                        <input
+                            type="date"
+                            id="invoiceDate"
+                            required
+                        >
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Customer Details -->
+            <section class="form-card">
+
+                <div class="form-section-title">
+                    <h3>Customer Details</h3>
+                    <p>Enter customer information</p>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group full-width">
+                        <label>Customer Name *</label>
+                        <input
+                            type="text"
+                            id="customerName"
+                            placeholder="Enter customer name"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>Address *</label>
+                        <textarea
+                            id="customerAddress"
+                            placeholder="Enter customer address"
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Contact Number *</label>
+                        <input
+                            type="tel"
+                            id="customerPhone"
+                            placeholder="Enter contact number"
+                            required
+                        >
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Item Details -->
+            <section class="form-card">
+
+                <div class="form-section-title item-heading">
+                    <div>
+                        <h3>Item Details</h3>
+                        <p>Add invoice items and quantities</p>
+                    </div>
+
+                    <button type="button" id="addItemBtn" class="add-btn">
+                        + Add Item
+                    </button>
+                </div>
+
+                <div class="items-table-wrapper">
+
+                    <table class="items-table">
+
+                        <thead>
+                            <tr>
+                                <th>Item Description</th>
+                                <th>Feet</th>
+                                <th>Price (Rs.)</th>
+                                <th>Total (Rs.)</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="itemRows">
+
+                            <tr class="item-row">
+                                <td>
+                                    <input
+                                        type="text"
+                                        class="item-description"
+                                        placeholder="Enter item description"
+                                        required
+                                    >
+                                </td>
+
+                                <td>
+                                    <input
+                                        type="number"
+                                        class="item-feet"
+                                        min="0"
+                                        step="0.01"
+                                        placeholder="0"
+                                        required
+                                    >
+                                </td>
+
+                                <td>
+                                    <input
+                                        type="number"
+                                        class="item-price"
+                                        min="0"
+                                        step="0.01"
+                                        placeholder="0.00"
+                                        required
+                                    >
+                                </td>
+
+                                <td class="item-total">0.00</td>
+
+                                <td>
+                                    <button
+                                        type="button"
+                                        class="remove-item"
+                                        disabled
+                                    >×</button>
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            </section>
+
+            <!-- Payment Details -->
+            <section class="form-card">
+
+                <div class="form-section-title">
+                    <h3>Payment Details</h3>
+                    <p>Discount and advance payment</p>
+                </div>
+
+                <div class="payment-section">
+
+                    <div class="payment-inputs">
+
+                        <div class="form-group">
+                            <label>Discount (Rs.)</label>
+                            <input
+                                type="number"
+                                id="discount"
+                                min="0"
+                                step="0.01"
+                                value="0"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label>Advanced (Rs.)</label>
+                            <input
+                                type="number"
+                                id="advanced"
+                                min="0"
+                                step="0.01"
+                                value="0"
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="totals-box">
+
+                        <div class="total-row">
+                            <span>Total</span>
+                            <strong id="grandTotal">Rs. 0.00</strong>
+                        </div>
+
+                        <div class="total-row">
+                            <span>Discount</span>
+                            <strong id="discountDisplay">Rs. 0.00</strong>
+                        </div>
+
+                        <div class="total-row">
+                            <span>Advanced</span>
+                            <strong id="advancedDisplay">Rs. 0.00</strong>
+                        </div>
+
+                        <div class="total-row final-total">
+                            <span>Sub Total</span>
+                            <strong id="subTotal">Rs. 0.00</strong>
+                        </div>
+
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Actions -->
+            <div class="form-actions">
+
+                <button
+                    type="reset"
+                    class="cancel-btn"
+                    id="resetBtn"
+                >
+                    Clear Form
+                </button>
+
+                <button
+                    type="submit"
+                    class="submit-btn"
+                >
+                    Generate Invoice Preview →
+                </button>
+
+            </div>
+
+        </form>
+
+        <footer class="footer">
+            © 2026 RSK Gutters. All Rights Reserved.
+            <br>
+            Developed by Savindi Layanga
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="../js/invoice-calculation.js"></script>
+<script src="../js/invoice-form.js"></script>
+
+</body>
+</html>
