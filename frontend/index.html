@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RSK Gutters | Invoice Generator</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="app-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <div class="logo">
+                <h2>RSK <span>GUTTERS</span></h2>
+                <p>Invoice Management</p>
+            </div>
+
+            <nav class="nav-menu">
+                <p class="menu-title">MAIN MENU</p>
+
+                <a href="index.html" class="nav-link active">
+                    <span>▦</span> Dashboard
+                </a>
+
+                <a href="pages/create-invoice.html" class="nav-link">
+                    <span>＋</span> Create Invoice
+                </a>
+
+                <a href="pages/invoice-history.html" class="nav-link">
+                    <span>▤</span> Invoice History
+                </a>
+
+                <a href="pages/customers.html" class="nav-link">
+                    <span>♙</span> Customers
+                </a>
+
+                <p class="menu-title settings-title">PREFERENCES</p>
+
+                <a href="pages/settings.html" class="nav-link">
+                    <span>⚙</span> Settings
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>RSK Gutters</p>
+                <small>Invoice Generator v1.0</small>
+            </div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <h2>Dashboard</h2>
+                    <p>Welcome back! Here's your business overview.</p>
+                </div>
+
+                <a href="pages/create-invoice.html" class="create-btn">
+                    + Create Invoice
+                </a>
+            </header>
+
+            <!-- Statistics -->
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon">▤</div>
+                    <p>Total Invoices</p>
+                    <h2>0</h2>
+                    <small>All generated invoices</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">Rs</div>
+                    <p>Total Revenue</p>
+                    <h2>Rs. 0.00</h2>
+                    <small>Total invoice value</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">♙</div>
+                    <p>Total Customers</p>
+                    <h2>0</h2>
+                    <small>Registered customers</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">✎</div>
+                    <p>Edited Invoices</p>
+                    <h2>0</h2>
+                    <small>Modified invoices</small>
+                </div>
+
+            </section>
+
+            <!-- Recent Invoices -->
+            <section class="content-card">
+
+                <div class="section-header">
+                    <div>
+                        <h3>Recent Invoices</h3>
+                        <p>View your recently created invoices.</p>
+                    </div>
+
+                    <a href="pages/invoice-history.html" class="view-all">
+                        View All
+                    </a>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Invoice No.</th>
+                                <th>Customer</th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="recentInvoices">
+                            <tr>
+                                <td colspan="6" class="empty-message">
+                                    No invoices found. Create your first invoice.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+            <footer class="footer">
+                © 2026 RSK Gutters. All rights reserved.
+                <br>
+                Developed by Savindi Layanga.
+            </footer>
+
+        </main>
+
+    </div>
+
+</body>
+</html>
