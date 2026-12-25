@@ -6,55 +6,53 @@
     <title>Customers | RSK Gutters</title>
 
     <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/responsive.css">
     <link rel="stylesheet" href="../css/customers.css">
 </head>
 <body>
 
-<div class="dashboard-container">
+<div class="app-container">
 
     <!-- Sidebar -->
-    
-<!-- Sidebar -->
-<aside class="sidebar">
+    <aside class="sidebar">
 
-    <div class="logo">
-        <h2>RSK <span>GUTTERS</span></h2>
-        <p>Invoice Management</p>
-    </div>
+        <div class="logo">
+            <h2>RSK <span>GUTTERS</span></h2>
+            <p>Invoice Management</p>
+        </div>
 
-    <nav class="nav-menu">
-        <p class="menu-title">MAIN MENU</p>
+        <nav class="nav-menu">
+            <p class="menu-title">MAIN MENU</p>
 
-        <a href="../index.html" class="nav-link">
-            <span>▦</span> Dashboard
-        </a>
+            <a href="../index.html" class="nav-link">
+                <span>&#9632;</span> Dashboard
+            </a>
 
-        <a href="create-invoice.html" class="nav-link">
-            <span>＋</span> Create Invoice
-        </a>
+            <a href="create-invoice.html" class="nav-link">
+                <span>&#43;</span> Create Invoice
+            </a>
 
-        <a href="invoice-history.html" class="nav-link">
-            <span>▤</span> Invoice History
-        </a>
+            <a href="invoice-history.html" class="nav-link">
+                <span>&#9776;</span> Invoice History
+            </a>
 
-        <a href="customers.html" class="nav-link active">
-            <span>♙</span> Customers
-        </a>
+            <a href="customers.html" class="nav-link active">
+                <span>&#9786;</span> Customers
+            </a>
 
-        <p class="menu-title settings-title">PREFERENCES</p>
+            <p class="menu-title settings-title">PREFERENCES</p>
 
-        <a href="settings.html" class="nav-link">
-            <span>⚙</span> Settings
-        </a>
-    </nav>
+            <a href="settings.html" class="nav-link">
+                <span>&#9881;</span> Settings
+            </a>
+        </nav>
 
-    <div class="sidebar-footer">
-        <p>RSK Gutters</p>
-        <small>Invoice Generator v1.0</small>
-    </div>
+        <div class="sidebar-footer">
+            <p>RSK Gutters</p>
+            <small>Invoice Generator v1.0</small>
+        </div>
 
-</aside>
-
+    </aside>
 
     <!-- Main Content -->
     <main class="main-content">
@@ -65,7 +63,7 @@
                 <p>Manage your customers and purchase history.</p>
             </div>
 
-            <button class="add-customer-btn">
+            <button class="add-customer-btn" id="addCustomerBtn">
                 + Add New Customer
             </button>
         </header>
@@ -75,25 +73,25 @@
 
             <div class="stat-card">
                 <p>Total Customers</p>
-                <h2>125</h2>
+                <h2 id="statTotalCustomers">0</h2>
                 <span>Registered customers</span>
             </div>
 
             <div class="stat-card">
                 <p>Total Sales</p>
-                <h2>Rs. 850,000.00</h2>
+                <h2 id="statTotalSales">Rs. 0.00</h2>
                 <span>All customer purchases</span>
             </div>
 
             <div class="stat-card">
                 <p>Total Paid</p>
-                <h2>Rs. 650,000.00</h2>
+                <h2 id="statTotalPaid">Rs. 0.00</h2>
                 <span>Payments received</span>
             </div>
 
             <div class="stat-card">
                 <p>Outstanding</p>
-                <h2>Rs. 200,000.00</h2>
+                <h2 id="statTotalOutstanding">Rs. 0.00</h2>
                 <span>Pending payments</span>
             </div>
 
@@ -104,21 +102,22 @@
 
             <input
                 type="text"
+                id="customerSearch"
                 placeholder="Search name, phone or customer ID..."
                 class="search-input"
             >
 
-            <select>
-                <option>All Customers</option>
-                <option>Recent Customers</option>
-                <option>Oldest Customers</option>
+            <select id="sortFilter">
+                <option value="recent">Recent Customers</option>
+                <option value="oldest">Oldest Customers</option>
+                <option value="name">Name (A-Z)</option>
             </select>
 
-            <select>
-                <option>All Payments</option>
-                <option>Paid</option>
-                <option>Unpaid</option>
-                <option>Partially Paid</option>
+            <select id="paymentFilter">
+                <option value="all">All Payments</option>
+                <option value="paid">Paid</option>
+                <option value="unpaid">Unpaid</option>
+                <option value="partial">Partially Paid</option>
             </select>
 
         </section>
@@ -127,16 +126,16 @@
         <section class="date-filter">
             <div>
                 <label>From Date</label>
-                <input type="date">
+                <input type="date" id="fromDate">
             </div>
 
             <div>
                 <label>To Date</label>
-                <input type="date">
+                <input type="date" id="toDate">
             </div>
 
-            <button class="filter-btn">Apply Filter</button>
-            <button class="reset-btn">Reset</button>
+            <button class="filter-btn" id="applyFilterBtn">Apply Filter</button>
+            <button class="reset-btn" id="resetFilterBtn">Reset</button>
         </section>
 
         <!-- Customer Table -->
@@ -144,7 +143,7 @@
 
             <div class="table-heading">
                 <h2>Customer List</h2>
-                <span>125 Customers</span>
+                <span id="customerCountLabel">0 Customers</span>
             </div>
 
             <div class="table-wrapper">
@@ -163,47 +162,10 @@
                         </tr>
                     </thead>
 
-                    <tbody>
-
+                    <tbody id="customersTableBody">
                         <tr>
-                            <td>CUS-001</td>
-                            <td>Kamal Perera</td>
-                            <td>0771234567</td>
-                            <td>Matara</td>
-                            <td>12</td>
-                            <td>Rs. 150,000.00</td>
-                            <td>Rs. 20,000.00</td>
-                            <td>
-                                <button class="view-btn">View</button>
-                            </td>
+                            <td colspan="8" style="text-align:center; padding:30px; color:#888;">No customers found.</td>
                         </tr>
-
-                        <tr>
-                            <td>CUS-002</td>
-                            <td>Nimal Silva</td>
-                            <td>0711234567</td>
-                            <td>Galle</td>
-                            <td>5</td>
-                            <td>Rs. 75,000.00</td>
-                            <td>Rs. 0.00</td>
-                            <td>
-                                <button class="view-btn">View</button>
-                            </td>
-                        </tr>
-
-                        <tr>
-                            <td>CUS-003</td>
-                            <td>Sunil Fernando</td>
-                            <td>0761234567</td>
-                            <td>Weligama</td>
-                            <td>8</td>
-                            <td>Rs. 95,000.00</td>
-                            <td>Rs. 15,000.00</td>
-                            <td>
-                                <button class="view-btn">View</button>
-                            </td>
-                        </tr>
-
                     </tbody>
 
                 </table>
@@ -211,9 +173,16 @@
 
         </section>
 
+        <footer class="footer" style="margin-top:30px;">
+            &copy; 2026 RSK Gutters. All Rights Reserved.
+            <br>
+            Developed by Savindi Layanga
+        </footer>
+
     </main>
 
 </div>
 
+<script src="../js/customers.js"></script>
 </body>
 </html>
