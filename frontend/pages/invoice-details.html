@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice Details | RSK Gutters</title>
+</head>
+<body>
+    <p>Loading invoice details... <a href="invoice-preview.html">Open Invoice Preview</a>.</p>
+    <script>
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        var id = params.get("id");
+        if (id) {
+          try {
+            var invoices = JSON.parse(localStorage.getItem("invoices") || "[]");
+            var found = (Array.isArray(invoices) ? invoices : []).find(function (inv) { return String(inv.id) === String(id); });
+            if (found) sessionStorage.setItem("currentInvoice", JSON.stringify(found));
+          } catch (e) { console.error(e); }
+        }
+        var target = id ? "invoice-preview.html?id=" + encodeURIComponent(id) : "invoice-preview.html";
+        window.location.replace(target);
+      })();
+    </script>
+</body>
+</html>
