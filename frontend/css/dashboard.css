@@ -1,0 +1,17 @@
+/* Dashboard dynamic helpers */
+.recent-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+}
+.recent-status.original { background: #e9f5ed; color: #267442; }
+.recent-status.edited { background: #ffe9e9; color: #d12626; }
+.recent-action {
+    color: #222;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 12px;
+}
+.recent-action:hover { text-decoration: underline; }
