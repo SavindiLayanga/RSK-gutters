@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customers | RSK Gutters</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/customers.css">
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <h2>RSK <span>GUTTERS</span></h2>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="../index.html">Dashboard</a>
+            <a href="create-invoice.html">Create Invoice</a>
+            <a href="invoice-history.html">Invoice History</a>
+            <a href="customers.html" class="active">Customers</a>
+            <a href="settings.html">Settings</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>Developed by</p>
+            <h4>Savindi Layanga</h4>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="page-header">
+            <div>
+                <h1>Customers</h1>
+                <p>Manage your customers and purchase history.</p>
+            </div>
+
+            <button class="add-customer-btn">
+                + Add New Customer
+            </button>
+        </header>
+
+        <!-- Summary Cards -->
+        <section class="customer-stats">
+
+            <div class="stat-card">
+                <p>Total Customers</p>
+                <h2>125</h2>
+                <span>Registered customers</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Total Sales</p>
+                <h2>Rs. 850,000.00</h2>
+                <span>All customer purchases</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Total Paid</p>
+                <h2>Rs. 650,000.00</h2>
+                <span>Payments received</span>
+            </div>
+
+            <div class="stat-card">
+                <p>Outstanding</p>
+                <h2>Rs. 200,000.00</h2>
+                <span>Pending payments</span>
+            </div>
+
+        </section>
+
+        <!-- Search and Filters -->
+        <section class="customer-toolbar">
+
+            <input
+                type="text"
+                placeholder="Search name, phone or customer ID..."
+                class="search-input"
+            >
+
+            <select>
+                <option>All Customers</option>
+                <option>Recent Customers</option>
+                <option>Oldest Customers</option>
+            </select>
+
+            <select>
+                <option>All Payments</option>
+                <option>Paid</option>
+                <option>Unpaid</option>
+                <option>Partially Paid</option>
+            </select>
+
+        </section>
+
+        <!-- Date Filter -->
+        <section class="date-filter">
+            <div>
+                <label>From Date</label>
+                <input type="date">
+            </div>
+
+            <div>
+                <label>To Date</label>
+                <input type="date">
+            </div>
+
+            <button class="filter-btn">Apply Filter</button>
+            <button class="reset-btn">Reset</button>
+        </section>
+
+        <!-- Customer Table -->
+        <section class="customer-table-section">
+
+            <div class="table-heading">
+                <h2>Customer List</h2>
+                <span>125 Customers</span>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="customer-table">
+
+                    <thead>
+                        <tr>
+                            <th>Customer ID</th>
+                            <th>Customer Name</th>
+                            <th>Phone Number</th>
+                            <th>Address</th>
+                            <th>Total Invoices</th>
+                            <th>Total Purchases</th>
+                            <th>Outstanding</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>CUS-001</td>
+                            <td>Kamal Perera</td>
+                            <td>0771234567</td>
+                            <td>Matara</td>
+                            <td>12</td>
+                            <td>Rs. 150,000.00</td>
+                            <td>Rs. 20,000.00</td>
+                            <td>
+                                <button class="view-btn">View</button>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>CUS-002</td>
+                            <td>Nimal Silva</td>
+                            <td>0711234567</td>
+                            <td>Galle</td>
+                            <td>5</td>
+                            <td>Rs. 75,000.00</td>
+                            <td>Rs. 0.00</td>
+                            <td>
+                                <button class="view-btn">View</button>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>CUS-003</td>
+                            <td>Sunil Fernando</td>
+                            <td>0761234567</td>
+                            <td>Weligama</td>
+                            <td>8</td>
+                            <td>Rs. 95,000.00</td>
+                            <td>Rs. 15,000.00</td>
+                            <td>
+                                <button class="view-btn">View</button>
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>
