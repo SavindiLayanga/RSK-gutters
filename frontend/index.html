@@ -7,6 +7,8 @@
     <title>RSK Gutters | Invoice Generator</title>
 
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/dashboard.css">
 </head>
 <body>
 
@@ -24,25 +26,25 @@
                 <p class="menu-title">MAIN MENU</p>
 
                 <a href="index.html" class="nav-link active">
-                    <span>▦</span> Dashboard
+                    <span>&#128196;</span> Dashboard
                 </a>
 
                 <a href="pages/create-invoice.html" class="nav-link">
-                    <span>＋</span> Create Invoice
+                    <span>+</span> Create Invoice
                 </a>
 
                 <a href="pages/invoice-history.html" class="nav-link">
-                    <span>▤</span> Invoice History
+                    <span>&#128196;</span> Invoice History
                 </a>
 
                 <a href="pages/customers.html" class="nav-link">
-                    <span>♙</span> Customers
+                    <span>&#9786;</span> Customers
                 </a>
 
                 <p class="menu-title settings-title">PREFERENCES</p>
 
                 <a href="pages/settings.html" class="nav-link">
-                    <span>⚙</span> Settings
+                    <span>&#9881;</span> Settings
                 </a>
             </nav>
 
@@ -71,30 +73,30 @@
             <section class="stats-grid">
 
                 <div class="stat-card">
-                    <div class="stat-icon">▤</div>
+                    <div class="stat-icon">&#128196;</div>
                     <p>Total Invoices</p>
-                    <h2>0</h2>
+                    <h2 id="statTotalInvoices">0</h2>
                     <small>All generated invoices</small>
                 </div>
 
                 <div class="stat-card">
                     <div class="stat-icon">Rs</div>
                     <p>Total Revenue</p>
-                    <h2>Rs. 0.00</h2>
+                    <h2 id="statTotalRevenue">Rs. 0.00</h2>
                     <small>Total invoice value</small>
                 </div>
 
                 <div class="stat-card">
-                    <div class="stat-icon">♙</div>
+                    <div class="stat-icon">&#128101;</div>
                     <p>Total Customers</p>
-                    <h2>0</h2>
+                    <h2 id="statTotalCustomers">0</h2>
                     <small>Registered customers</small>
                 </div>
 
                 <div class="stat-card">
-                    <div class="stat-icon">✎</div>
+                    <div class="stat-icon">&#9998;</div>
                     <p>Edited Invoices</p>
-                    <h2>0</h2>
+                    <h2 id="statEditedInvoices">0</h2>
                     <small>Modified invoices</small>
                 </div>
 
@@ -149,5 +151,6 @@
 
     </div>
 
+    <script src="js/dashboard.js"></script>
 </body>
 </html>
