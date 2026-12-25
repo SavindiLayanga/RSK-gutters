@@ -1,17 +1,18 @@
-
 function formatAmount(amount) {
-    return Number(amount).toLocaleString("en-LK", {
+    return Number(amount || 0).toLocaleString("en-LK", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
     });
 }
 
 function setText(id, value) {
-    document.getElementById(id).textContent = value;
+    const el = document.getElementById(id);
+    if (el) el.textContent = value == null || value === "" ? "-" : value;
 }
 
-function loadInvoicePreview() {
+let currentInvoice = null;
 
+function loadInvoicePreview() {
     const invoiceData = sessionStorage.getItem("currentInvoice");
 
     if (!invoiceData) {
@@ -20,21 +21,33 @@ function loadInvoicePreview() {
         return;
     }
 
-    const invoice = JSON.parse(invoiceData);
+    try {
+        currentInvoice = JSON.parse(invoiceData);
+    } catch (e) {
+        alert("Unable to load invoice data.");
+        window.location.href = "create-invoice.html";
+        return;
+    }
 
+    const invoice = currentInvoice;
+
+    setText("previewInvoiceNumber", invoice.invoiceNumber);
     setText("previewCustomerName", invoice.customerName);
     setText("previewAddress", invoice.address);
     setText("previewPhone", invoice.phone);
     setText("previewDate", invoice.date);
 
+    const statusEl = document.getElementById("previewStatus");
+    if (statusEl) {
+        const isEdited = invoice.status === "EDITED";
+        statusEl.textContent = isEdited ? "EDITED" : "ORIGINAL";
+        statusEl.className = "preview-status " + (isEdited ? "edited" : "original");
+    }
+
     const itemContainer = document.getElementById("previewItems");
-
     itemContainer.innerHTML = "";
-
-    invoice.items.forEach(item => {
-
+    (invoice.items || []).forEach(item => {
         const row = document.createElement("tr");
-
         const description = document.createElement("td");
         const feet = document.createElement("td");
         const price = document.createElement("td");
@@ -46,19 +59,65 @@ function loadInvoicePreview() {
         total.textContent = formatAmount(item.total);
 
         row.append(description, feet, price, total);
-
         itemContainer.appendChild(row);
-
     });
 
     setText("previewGrandTotal", formatAmount(invoice.grandTotal));
-
     setText("previewDiscount", "LKR " + formatAmount(invoice.discount));
-
     setText("previewAdvanced", "LKR " + formatAmount(invoice.advanced));
-
     setText("previewSubTotal", "LKR " + formatAmount(invoice.subTotal));
 
+    // Edit button
+    const editBtn = document.getElementById("editInvoiceBtn");
+    if (editBtn) {
+        editBtn.addEventListener("click", () => {
+            sessionStorage.setItem("editingInvoice", JSON.stringify(invoice));
+            window.location.href = "create-invoice.html";
+        });
+    }
+
+    const backBtn = document.getElementById("backToFormBtn");
+    if (backBtn) {
+        backBtn.addEventListener("click", () => {
+            sessionStorage.removeItem("editingInvoice");
+            window.location.href = "invoice-history.html";
+        });
+    }
+
+    // Apply saved business settings (if any)
+    try {
+        const settings = JSON.parse(localStorage.getItem("rskSettings") || "{}");
+        if (settings.businessName) {
+            setText("previewBusinessName", settings.businessName);
+        }
+        if (settings.phone) {
+            setText("previewBusinessPhone", settings.phone);
+        }
+        if (settings.email) {
+            setText("previewBusinessEmail", settings.email);
+        }
+        if (settings.footer) {
+            setText("previewFooter", settings.footer);
+        }
+    } catch (e) {
+        console.error("Unable to apply settings", e);
+    }
+
+    const printBtn = document.getElementById("printInvoiceBtn");
+    if (printBtn) {
+        printBtn.addEventListener("click", () => window.print());
+    }
+
+    const pdfBtn = document.getElementById("downloadPdfBtn");
+    if (pdfBtn) {
+        pdfBtn.addEventListener("click", () => {
+            if (typeof downloadInvoicePdf === "function") {
+                downloadInvoicePdf(invoice);
+            } else {
+                window.print();
+            }
+        });
+    }
 }
 
 loadInvoicePreview();
