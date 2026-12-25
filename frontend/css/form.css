@@ -276,3 +276,14 @@
         width: 100%;
     }
 }
+.delete-data-btn {
+    padding: 14px 20px;
+    border-radius: 6px;
+    border: 1px solid #e2b4b4;
+    background: #fff5f5;
+    color: #c0392b;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+}
+.delete-data-btn:hover { background: #ffe9e9; }
