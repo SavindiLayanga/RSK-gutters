@@ -1,0 +1,31 @@
+/* Responsive rules shared across pages */
+@media (max-width: 900px) {
+    .app-container { flex-direction: column; }
+    .sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+        padding: 15px;
+    }
+    .logo { padding: 0 0 15px; }
+    .nav-menu { flex-direction: row; flex-wrap: wrap; }
+    .nav-menu .menu-title { display: none; }
+    .nav-link { margin-bottom: 0; }
+    .sidebar-footer { display: none; }
+    .main-content {
+        margin-left: 0 !important;
+        width: 100% !important;
+        padding: 20px !important;
+    }
+    .topbar { flex-direction: column; align-items: flex-start; gap: 15px; }
+    .stats-grid, .history-stats { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+    .stats-grid, .history-stats { grid-template-columns: 1fr; }
+    .preview-toolbar { flex-direction: column; gap: 12px; margin: 15px; }
+    .toolbar-actions { flex-wrap: wrap; justify-content: center; }
+    .invoice-page { width: 100%; min-height: auto; padding: 15px; }
+    .invoice-header { grid-template-columns: 1fr; }
+    .header-divider { display: none; }
+}
