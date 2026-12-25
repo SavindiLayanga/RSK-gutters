@@ -1,4 +1,3 @@
-
 const historyBody = document.getElementById("invoiceHistoryBody");
 
 const searchInput = document.getElementById("searchInvoice");
@@ -7,45 +6,37 @@ const dateFilter = document.getElementById("dateFilter");
 const clearFiltersBtn = document.getElementById("clearFilters");
 
 function getInvoices() {
-
     try {
-        return JSON.parse(localStorage.getItem("invoices")) || [];
+        const parsed = JSON.parse(localStorage.getItem("invoices") || "[]");
+        return Array.isArray(parsed) ? parsed : [];
     } catch (error) {
         console.error("Unable to read invoices:", error);
         return [];
     }
+}
 
+function saveInvoices(invoices) {
+    localStorage.setItem("invoices", JSON.stringify(invoices));
 }
 
 function formatAmount(amount) {
-
     return "Rs. " + Number(amount || 0).toLocaleString("en-LK", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
     });
-
 }
 
 function formatDate(date) {
-
     if (!date) return "-";
-
     const parsedDate = new Date(date + "T00:00:00");
-
     if (Number.isNaN(parsedDate.getTime())) return "-";
-
     return parsedDate.toLocaleDateString("en-GB");
-
 }
 
 function formatEditedDate(date) {
-
     if (!date) return "-";
-
     const parsedDate = new Date(date);
-
     if (Number.isNaN(parsedDate.getTime())) return "-";
-
     return parsedDate.toLocaleString("en-GB", {
         day: "2-digit",
         month: "2-digit",
@@ -53,86 +44,48 @@ function formatEditedDate(date) {
         hour: "2-digit",
         minute: "2-digit"
     });
-
 }
 
-// Update Summary Cards
 function updateStatistics(invoices) {
+    const original = invoices.filter(invoice => invoice.status !== "EDITED").length;
+    const edited = invoices.filter(invoice => invoice.status === "EDITED").length;
+    const totalValue = invoices.reduce((sum, invoice) => sum + Number(invoice.grandTotal || 0), 0);
 
-    const original = invoices.filter(
-        invoice => invoice.status !== "EDITED"
-    ).length;
-
-    const edited = invoices.filter(
-        invoice => invoice.status === "EDITED"
-    ).length;
-
-    const totalValue = invoices.reduce(
-        (sum, invoice) => sum + Number(invoice.grandTotal || 0),
-        0
-    );
-
-    document.getElementById("totalInvoices").textContent =
-        invoices.length;
-
-    document.getElementById("originalInvoices").textContent =
-        original;
-
-    document.getElementById("editedInvoices").textContent =
-        edited;
-
-    document.getElementById("totalValue").textContent =
-        formatAmount(totalValue);
-
+    document.getElementById("totalInvoices").textContent = invoices.length;
+    document.getElementById("originalInvoices").textContent = original;
+    document.getElementById("editedInvoices").textContent = edited;
+    document.getElementById("totalValue").textContent = formatAmount(totalValue);
 }
 
-// Render Invoice Table
 function renderInvoices() {
-
     const invoices = getInvoices();
-
     const searchValue = searchInput.value.toLowerCase().trim();
-
     const selectedStatus = statusFilter.value;
-
     const selectedDate = dateFilter.value;
 
     const filteredInvoices = invoices.filter(invoice => {
-
         const matchesSearch =
             String(invoice.invoiceNumber || "").toLowerCase().includes(searchValue) ||
             String(invoice.customerName || "").toLowerCase().includes(searchValue);
 
-        const matchesStatus =
-            selectedStatus === "all" ||
-            invoice.status === selectedStatus;
-
-        const matchesDate =
-            !selectedDate ||
-            invoice.date === selectedDate;
+        const matchesStatus = selectedStatus === "all" || invoice.status === selectedStatus;
+        const matchesDate = !selectedDate || invoice.date === selectedDate;
 
         return matchesSearch && matchesStatus && matchesDate;
-
     });
 
     historyBody.replaceChildren();
 
     if (filteredInvoices.length === 0) {
-
         const row = document.createElement("tr");
         const cell = document.createElement("td");
-
         cell.colSpan = 7;
         cell.className = "empty-history";
         cell.textContent = "No invoices found.";
-
         row.appendChild(cell);
         historyBody.appendChild(row);
-
     } else {
-
         filteredInvoices.forEach(invoice => {
-
             const row = document.createElement("tr");
 
             const values = [
@@ -143,109 +96,85 @@ function renderInvoices() {
             ];
 
             values.forEach((value, index) => {
-
                 const cell = document.createElement("td");
-
                 cell.textContent = value;
-
-                if (index === 0) {
-                    cell.className = "invoice-number";
-                }
-
-                if (index === 3) {
-                    cell.className = "invoice-amount";
-                }
-
+                if (index === 0) cell.className = "invoice-number";
+                if (index === 3) cell.className = "invoice-amount";
                 row.appendChild(cell);
-
             });
 
             // Status
             const statusCell = document.createElement("td");
-
             const badge = document.createElement("span");
-
             const isEdited = invoice.status === "EDITED";
-
-            badge.className = isEdited
-                ? "status-badge status-edited"
-                : "status-badge status-original";
-
+            badge.className = isEdited ? "status-badge status-edited" : "status-badge status-original";
             badge.textContent = isEdited ? "EDITED" : "ORIGINAL";
-
             statusCell.appendChild(badge);
             row.appendChild(statusCell);
 
             // Last Edited
             const editedCell = document.createElement("td");
-
-            editedCell.textContent = formatEditedDate(
-                invoice.updatedAt
-            );
-
-            editedCell.className = isEdited
-                ? "last-edited"
-                : "no-edit";
-
+            editedCell.textContent = formatEditedDate(invoice.updatedAt);
+            editedCell.className = isEdited ? "last-edited" : "no-edit";
             row.appendChild(editedCell);
 
             // Actions
             const actionCell = document.createElement("td");
             const actions = document.createElement("div");
-
             actions.className = "action-buttons";
 
             const viewButton = document.createElement("button");
-
             viewButton.type = "button";
             viewButton.className = "action-btn";
             viewButton.textContent = "View";
-
             viewButton.addEventListener("click", () => {
-
-                sessionStorage.setItem(
-                    "currentInvoice",
-                    JSON.stringify(invoice)
-                );
-
+                sessionStorage.setItem("currentInvoice", JSON.stringify(invoice));
                 window.location.href = "invoice-preview.html";
-
             });
-
             actions.appendChild(viewButton);
+
+            const editButton = document.createElement("button");
+            editButton.type = "button";
+            editButton.className = "action-btn";
+            editButton.textContent = "Edit";
+            editButton.addEventListener("click", () => {
+                sessionStorage.setItem("editingInvoice", JSON.stringify(invoice));
+                window.location.href = "create-invoice.html";
+            });
+            actions.appendChild(editButton);
+
+            const deleteButton = document.createElement("button");
+            deleteButton.type = "button";
+            deleteButton.className = "action-btn action-danger";
+            deleteButton.textContent = "Delete";
+            deleteButton.addEventListener("click", () => {
+                if (!confirm(`Delete invoice ${invoice.invoiceNumber || ""}? This cannot be undone.`)) return;
+                const remaining = getInvoices().filter(inv => inv.id !== invoice.id);
+                saveInvoices(remaining);
+                renderInvoices();
+            });
+            actions.appendChild(deleteButton);
 
             actionCell.appendChild(actions);
             row.appendChild(actionCell);
-
             historyBody.appendChild(row);
-
         });
-
     }
 
     document.getElementById("invoiceCount").textContent =
         `Showing ${filteredInvoices.length} of ${invoices.length} invoices`;
 
     updateStatistics(invoices);
-
 }
 
-// Search and Filters
 searchInput.addEventListener("input", renderInvoices);
-
 statusFilter.addEventListener("change", renderInvoices);
-
 dateFilter.addEventListener("change", renderInvoices);
-
 clearFiltersBtn.addEventListener("click", () => {
-
     searchInput.value = "";
     statusFilter.value = "all";
     dateFilter.value = "";
-
     renderInvoices();
-
 });
 
-// Initial Load
 renderInvoices();
