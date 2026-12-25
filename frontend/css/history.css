@@ -226,3 +226,9 @@
         padding: 15px;
     }
 }
+.action-danger {
+    color: #c0392b;
+}
+.action-danger:hover {
+    background: #ffe9e9 !important;
+}
