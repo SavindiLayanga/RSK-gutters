@@ -4,471 +4,341 @@ const invoiceForm = document.getElementById("invoiceForm");
 
 // DATE MANAGEMENT
 function getTodayDate() {
-
     const today = new Date();
-
     const year = today.getFullYear();
     const month = String(today.getMonth() + 1).padStart(2, "0");
     const day = String(today.getDate()).padStart(2, "0");
-
     return `${year}-${month}-${day}`;
-
 }
 
-// Set Today's Date
-
-document.getElementById("invoiceDate").value = getTodayDate();
-
-// LOCAL STORAGE MANAGEMENt
+// LOCAL STORAGE MANAGEMENT
 function getSavedInvoices() {
-
     try {
-
-        const invoices = JSON.parse(
-            localStorage.getItem("invoices") || "[]"
-        );
-
+        const invoices = JSON.parse(localStorage.getItem("invoices") || "[]");
         return Array.isArray(invoices) ? invoices : [];
-
     } catch (error) {
-
         console.error("Unable to load invoices:", error);
-
         return [];
-
     }
+}
 
+function saveInvoices(invoices) {
+    localStorage.setItem("invoices", JSON.stringify(invoices));
 }
 
 // INVOICE NUMBER GENERATION
 function generateInvoiceNumber() {
-
     const currentYear = new Date().getFullYear();
-
     const counterKey = `invoiceCounter_${currentYear}`;
-
     const savedInvoices = getSavedInvoices();
 
-    // Find existing invoice numbers for current year
-
     const existingNumbers = savedInvoices
-        .filter(invoice =>
-            invoice.invoiceNumber?.startsWith(`RSK-${currentYear}-`)
-        )
-        .map(invoice =>
-            Number(invoice.invoiceNumber.split("-").pop())
-        )
+        .filter(invoice => invoice.invoiceNumber && invoice.invoiceNumber.startsWith(`RSK-${currentYear}-`))
+        .map(invoice => Number(invoice.invoiceNumber.split("-").pop()))
         .filter(number => Number.isInteger(number));
 
     const highestNumber = Math.max(0, ...existingNumbers);
+    const savedCounter = Number(localStorage.getItem(counterKey) || 0);
+    const nextNumber = Math.max(highestNumber, savedCounter) + 1;
 
-    const savedCounter = Number(
-        localStorage.getItem(counterKey) || 0
-    );
-
-    const nextNumber = Math.max(
-        highestNumber,
-        savedCounter
-    ) + 1;
-
-    localStorage.setItem(counterKey, nextNumber);
-
+    localStorage.setItem(counterKey, String(nextNumber));
     return `RSK-${currentYear}-${String(nextNumber).padStart(4, "0")}`;
+}
 
+// EDIT MODE
+function getEditingInvoice() {
+    try {
+        const raw = sessionStorage.getItem("editingInvoice");
+        if (!raw) return null;
+        const inv = JSON.parse(raw);
+        if (!inv || !inv.id) return null;
+        return inv;
+    } catch (e) {
+        return null;
+    }
+}
+
+const editingInvoice = getEditingInvoice();
+const isEditMode = !!editingInvoice;
+
+function setupEditMode() {
+    if (!isEditMode) {
+        document.getElementById("invoiceDate").value = getTodayDate();
+        return;
+    }
+
+    // Update header/button text
+    const titleEl = document.querySelector(".topbar h2");
+    const subtitleEl = document.querySelector(".topbar p");
+    const submitBtn = document.querySelector(".submit-btn");
+    const invoiceNumberInput = document.getElementById("invoiceNumber");
+
+    if (titleEl) titleEl.textContent = "Edit Invoice";
+    if (subtitleEl) subtitleEl.textContent = "Update the selected invoice details.";
+    if (submitBtn) submitBtn.textContent = "Update Invoice Preview \u2192";
+    const resetBtn = document.getElementById("resetBtn");
+    if (resetBtn) resetBtn.textContent = "Cancel Edit";
+    if (invoiceNumberInput) invoiceNumberInput.value = editingInvoice.invoiceNumber || "DRAFT";
+
+    document.getElementById("customerName").value = editingInvoice.customerName || "";
+    document.getElementById("customerAddress").value = editingInvoice.address || "";
+    document.getElementById("customerPhone").value = editingInvoice.phone || "";
+    document.getElementById("invoiceDate").value = editingInvoice.date || getTodayDate();
+    document.getElementById("discount").value = Number(editingInvoice.discount || 0);
+    document.getElementById("advanced").value = Number(editingInvoice.advanced || 0);
+
+    // Render items
+    itemRows.innerHTML = "";
+    const items = Array.isArray(editingInvoice.items) && editingInvoice.items.length > 0
+        ? editingInvoice.items
+        : [{ description: "", feet: "", price: "", total: 0 }];
+
+    items.forEach((item) => {
+        const row = document.createElement("tr");
+        row.classList.add("item-row");
+        row.innerHTML = `
+            <td>
+                <input type="text" class="item-description" placeholder="Enter item description" required>
+            </td>
+            <td>
+                <input type="number" class="item-feet" min="0.01" step="0.01" placeholder="0" required>
+            </td>
+            <td>
+                <input type="number" class="item-price" min="0" step="0.01" placeholder="0.00" required>
+            </td>
+            <td class="item-total">0.00</td>
+            <td>
+                <button type="button" class="remove-item">X</button>
+            </td>
+        `;
+        row.querySelector(".item-description").value = item.description || "";
+        row.querySelector(".item-feet").value = item.feet ?? "";
+        row.querySelector(".item-price").value = item.price ?? "";
+        itemRows.appendChild(row);
+    });
+
+    updateRemoveButtons();
+    calculateInvoice();
 }
 
 // ADD NEW ITEM
 addItemBtn.addEventListener("click", function () {
-
     const newRow = document.createElement("tr");
-
     newRow.classList.add("item-row");
-
     newRow.innerHTML = `
         <td>
-            <input
-                type="text"
-                class="item-description"
-                placeholder="Enter item description"
-                required
-            >
+            <input type="text" class="item-description" placeholder="Enter item description" required>
         </td>
-
         <td>
-            <input
-                type="number"
-                class="item-feet"
-                min="0.01"
-                step="0.01"
-                placeholder="0"
-                required
-            >
+            <input type="number" class="item-feet" min="0.01" step="0.01" placeholder="0" required>
         </td>
-
         <td>
-            <input
-                type="number"
-                class="item-price"
-                min="0"
-                step="0.01"
-                placeholder="0.00"
-                required
-            >
+            <input type="number" class="item-price" min="0" step="0.01" placeholder="0.00" required>
         </td>
-
         <td class="item-total">0.00</td>
-
         <td>
-            <button type="button" class="remove-item">
-                ×
-            </button>
+            <button type="button" class="remove-item">X</button>
         </td>
     `;
-
     itemRows.appendChild(newRow);
-
     updateRemoveButtons();
-
     calculateInvoice();
-
 });
 
 // REMOVE ITEM
 itemRows.addEventListener("click", function (event) {
-
     if (event.target.classList.contains("remove-item")) {
-
         const row = event.target.closest(".item-row");
-
         if (row && document.querySelectorAll(".item-row").length > 1) {
-
             row.remove();
-
             updateRemoveButtons();
-
             calculateInvoice();
-
         }
-
     }
-
 });
 
 // UPDATE REMOVE BUTTONS
 function updateRemoveButtons() {
-
     const rows = document.querySelectorAll(".item-row");
-
     rows.forEach(row => {
-
-        row.querySelector(".remove-item").disabled =
-            rows.length === 1;
-
+        row.querySelector(".remove-item").disabled = rows.length === 1;
     });
-
 }
 
 // AUTOMATIC CALCULATIONS
 invoiceForm.addEventListener("input", function () {
-
     calculateInvoice();
-
 });
 
-// INVOICE SUBMISSION
-invoiceForm.addEventListener("submit", function (event) {
-
-    event.preventDefault();
-
-    // Customer Details
-
-    const customerName = document.getElementById(
-        "customerName"
-    ).value.trim();
-
-    const address = document.getElementById(
-        "customerAddress"
-    ).value.trim();
-
-    const phone = document.getElementById(
-        "customerPhone"
-    ).value.trim();
-
-    const date = document.getElementById(
-        "invoiceDate"
-    ).value;
-
-
-    // Validate Customer Details
+function collectFormData() {
+    const customerName = document.getElementById("customerName").value.trim();
+    const address = document.getElementById("customerAddress").value.trim();
+    const phone = document.getElementById("customerPhone").value.trim();
+    const date = document.getElementById("invoiceDate").value;
 
     if (!customerName || !address || !phone || !date) {
-
         alert("Please complete all customer details.");
-
-        return;
-
+        return null;
     }
 
+    const discount = Number(document.getElementById("discount").value);
+    const advanced = Number(document.getElementById("advanced").value);
 
-    // Payment Details
-
-    const discount = Number(
-        document.getElementById("discount").value
-    );
-
-    const advanced = Number(
-        document.getElementById("advanced").value
-    );
-
-
-    if (
-        !Number.isFinite(discount) ||
-        !Number.isFinite(advanced) ||
-        discount < 0 ||
-        advanced < 0
-    ) {
-
+    if (!Number.isFinite(discount) || !Number.isFinite(advanced) || discount < 0 || advanced < 0) {
         alert("Please enter valid payment details.");
-
-        return;
-
+        return null;
     }
-
-
-    // Collect Invoice Items
 
     const rows = document.querySelectorAll(".item-row");
-
     const items = [];
-
     let grandTotal = 0;
 
-
     for (const row of rows) {
+        const description = row.querySelector(".item-description").value.trim();
+        const feet = Number(row.querySelector(".item-feet").value);
+        const price = Number(row.querySelector(".item-price").value);
 
-        const description = row.querySelector(
-            ".item-description"
-        ).value.trim();
-
-        const feet = Number(
-            row.querySelector(".item-feet").value
-        );
-
-        const price = Number(
-            row.querySelector(".item-price").value
-        );
-
-
-        if (
-            !description ||
-            !Number.isFinite(feet) ||
-            !Number.isFinite(price) ||
-            feet <= 0 ||
-            price < 0
-        ) {
-
+        if (!description || !Number.isFinite(feet) || !Number.isFinite(price) || feet <= 0 || price < 0) {
             alert("Please enter valid item details.");
-
-            return;
-
+            return null;
         }
 
-
         const total = Number((feet * price).toFixed(2));
-
         grandTotal += total;
-
-
-        items.push({
-
-            description: description,
-
-            feet: feet,
-
-            price: price,
-
-            total: total
-
-        });
-
+        items.push({ description, feet, price, total });
     }
-
 
     grandTotal = Number(grandTotal.toFixed(2));
 
-
-    // Validate Payment Amounts
-
     if (discount + advanced > grandTotal) {
-
         alert("Discount and Advanced cannot exceed the total.");
-
-        return;
-
+        return null;
     }
 
+    const subTotal = Number((grandTotal - discount - advanced).toFixed(2));
 
-    // Calculate Sub Total
+    return { customerName, address, phone, date, discount, advanced, items, grandTotal, subTotal };
+}
 
-    const subTotal = Number(
-        (grandTotal - discount - advanced).toFixed(2)
-    );
+// INVOICE SUBMISSION
+invoiceForm.addEventListener("submit", function (event) {
+    event.preventDefault();
 
-    // CREATE INVOICE OBJECT
+    const data = collectFormData();
+    if (!data) return;
+
     const now = new Date();
+    const savedInvoices = getSavedInvoices();
 
-    const invoice = {
+    let invoice;
 
-        id: crypto.randomUUID(),
+    if (isEditMode) {
+        const index = savedInvoices.findIndex(inv => inv.id === editingInvoice.id);
+        if (index === -1) {
+            alert("The invoice being edited could not be found. It may have been removed.");
+            return;
+        }
 
-        invoiceNumber: generateInvoiceNumber(),
+        const existing = savedInvoices[index];
+        const history = Array.isArray(existing.history) ? existing.history.slice() : [];
+        const nextVersion = history.length + 1;
+        history.push({
+            version: nextVersion,
+            action: "EDITED",
+            status: "EDITED",
+            date: now.toISOString()
+        });
 
-        customerName: customerName,
+        invoice = {
+            ...existing,
+            customerName: data.customerName,
+            address: data.address,
+            phone: data.phone,
+            date: data.date,
+            items: data.items,
+            grandTotal: data.grandTotal,
+            discount: data.discount,
+            advanced: data.advanced,
+            subTotal: data.subTotal,
+            status: "EDITED",
+            updatedAt: now.toISOString(),
+            history: history
+        };
 
-        address: address,
-
-        phone: phone,
-
-        date: date,
-
-        items: items,
-
-        grandTotal: grandTotal,
-
-        discount: discount,
-
-        advanced: advanced,
-
-        subTotal: subTotal,
-
-        status: "ORIGINAL",
-
-        createdAt: now.toISOString(),
-
-        updatedAt: null,
-
-        history: [
-
-            {
-                version: 1,
-
-                action: "CREATED",
-
-                status: "ORIGINAL",
-
-                date: now.toISOString()
-
-            }
-
-        ]
-
-    };
-
-    // SAVE INVOICE TO LOCAL STORAGE
-    try {
-
-        const savedInvoices = getSavedInvoices();
+        savedInvoices[index] = invoice;
+    } else {
+        invoice = {
+            id: crypto.randomUUID(),
+            invoiceNumber: generateInvoiceNumber(),
+            customerName: data.customerName,
+            address: data.address,
+            phone: data.phone,
+            date: data.date,
+            items: data.items,
+            grandTotal: data.grandTotal,
+            discount: data.discount,
+            advanced: data.advanced,
+            subTotal: data.subTotal,
+            status: "ORIGINAL",
+            createdAt: now.toISOString(),
+            updatedAt: null,
+            history: [
+                {
+                    version: 1,
+                    action: "CREATED",
+                    status: "ORIGINAL",
+                    date: now.toISOString()
+                }
+            ]
+        };
 
         savedInvoices.push(invoice);
-
-        localStorage.setItem(
-            "invoices",
-            JSON.stringify(savedInvoices)
-        );
-
-        // Save Current Invoice for Preview
-
-        sessionStorage.setItem(
-            "currentInvoice",
-            JSON.stringify(invoice)
-        );
-
-        // Navigate to Preview
-
-        window.location.href = "invoice-preview.html";
-
-    } catch (error) {
-
-        console.error("Invoice saving failed:", error);
-
-        alert("Unable to save invoice. Please check browser storage.");
-
     }
 
+    try {
+        saveInvoices(savedInvoices);
+        sessionStorage.setItem("currentInvoice", JSON.stringify(invoice));
+        sessionStorage.removeItem("editingInvoice");
+        window.location.href = "invoice-preview.html";
+    } catch (error) {
+        console.error("Invoice saving failed:", error);
+        alert("Unable to save invoice. Please check browser storage.");
+    }
 });
 
-// create form
+// RESET FORM
 document.getElementById("resetBtn").addEventListener("click", function () {
+    // If editing, cancel edit and go back to history
+    if (isEditMode) {
+        sessionStorage.removeItem("editingInvoice");
+        window.location.href = "invoice-history.html";
+        return;
+    }
 
     setTimeout(function () {
-
-        // Reset Item Rows
-
         itemRows.innerHTML = `
             <tr class="item-row">
-
                 <td>
-                    <input
-                        type="text"
-                        class="item-description"
-                        placeholder="Enter item description"
-                        required
-                    >
+                    <input type="text" class="item-description" placeholder="Enter item description" required>
                 </td>
-
                 <td>
-                    <input
-                        type="number"
-                        class="item-feet"
-                        min="0.01"
-                        step="0.01"
-                        placeholder="0"
-                        required
-                    >
+                    <input type="number" class="item-feet" min="0.01" step="0.01" placeholder="0" required>
                 </td>
-
                 <td>
-                    <input
-                        type="number"
-                        class="item-price"
-                        min="0"
-                        step="0.01"
-                        placeholder="0.00"
-                        required
-                    >
+                    <input type="number" class="item-price" min="0" step="0.01" placeholder="0.00" required>
                 </td>
-
                 <td class="item-total">0.00</td>
-
                 <td>
-                    <button
-                        type="button"
-                        class="remove-item"
-                        disabled
-                    >
-                        ×
-                    </button>
+                    <button type="button" class="remove-item" disabled>X</button>
                 </td>
-
             </tr>
         `;
-
-
-        // Reset Date
-
-        document.getElementById("invoiceDate").value =
-            getTodayDate();
-
-
-        // Reset Calculations
-
+        document.getElementById("invoiceDate").value = getTodayDate();
         calculateInvoice();
-
     }, 0);
-
 });
 
-
+// Initial setup
+setupEditMode();
 updateRemoveButtons();
-
 calculateInvoice();
