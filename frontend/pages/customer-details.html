@@ -1,0 +1,393 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Customer Details | RSK Gutters</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/customer-details.css">
+</head>
+<body>
+
+<div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <h2>RSK <span>GUTTERS</span></h2>
+            <p>Invoice Management</p>
+        </div>
+
+        <nav class="nav-menu">
+
+            <p class="menu-title">MAIN MENU</p>
+
+            <a href="../index.html" class="nav-link">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="create-invoice.html" class="nav-link">
+                <span>＋</span> Create Invoice
+            </a>
+
+            <a href="invoice-history.html" class="nav-link">
+                <span>▤</span> Invoice History
+            </a>
+
+            <a href="customers.html" class="nav-link active">
+                <span>♙</span> Customers
+            </a>
+
+            <p class="menu-title settings-title">PREFERENCES</p>
+
+            <a href="settings.html" class="nav-link">
+                <span>⚙</span> Settings
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>RSK Gutters</p>
+            <small>Invoice Generator v1.0</small>
+        </div>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Header -->
+        <header class="details-header">
+
+            <div>
+                <a href="customers.html" class="back-link">
+                    ← Back to Customers
+                </a>
+
+                <h1>Customer Details</h1>
+
+                <p>View customer information and purchase history.</p>
+            </div>
+
+            <div class="header-actions">
+                <button class="edit-btn">✎ Edit Customer</button>
+                <button class="print-btn">Print Details</button>
+            </div>
+
+        </header>
+
+        <!-- Customer Profile -->
+        <section class="customer-profile">
+
+            <div class="profile-info">
+
+                <div class="profile-avatar">KP</div>
+
+                <div>
+                    <h2>Kamal Perera</h2>
+                    <p>Customer ID: CUS-001</p>
+                    <span class="customer-status">Regular Customer</span>
+                </div>
+
+            </div>
+
+            <div class="profile-contact">
+
+                <div>
+                    <small>Phone Number</small>
+                    <p>077 123 4567</p>
+                </div>
+
+                <div>
+                    <small>Address</small>
+                    <p>Matara, Sri Lanka</p>
+                </div>
+
+                <div>
+                    <small>Customer Since</small>
+                    <p>01 January 2026</p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Purchase Summary -->
+        <section class="purchase-summary">
+
+            <div class="summary-card">
+                <p>Total Purchases</p>
+                <h2>Rs. 150,000.00</h2>
+                <small>Lifetime purchase value</small>
+            </div>
+
+            <div class="summary-card">
+                <p>Total Paid</p>
+                <h2>Rs. 130,000.00</h2>
+                <small>Payments received</small>
+            </div>
+
+            <div class="summary-card">
+                <p>Outstanding</p>
+                <h2 class="outstanding-value">Rs. 20,000.00</h2>
+                <small>Remaining balance</small>
+            </div>
+
+            <div class="summary-card">
+                <p>Total Invoices</p>
+                <h2>12</h2>
+                <small>All generated invoices</small>
+            </div>
+
+        </section>
+
+        <!-- Customer Information -->
+        <section class="details-card">
+
+            <div class="section-title">
+                <h2>Personal Information</h2>
+            </div>
+
+            <div class="information-grid">
+
+                <div>
+                    <label>Customer Name</label>
+                    <p>Kamal Perera</p>
+                </div>
+
+                <div>
+                    <label>Customer ID</label>
+                    <p>CUS-001</p>
+                </div>
+
+                <div>
+                    <label>Phone Number</label>
+                    <p>077 123 4567</p>
+                </div>
+
+                <div>
+                    <label>Email Address</label>
+                    <p>kamal@example.com</p>
+                </div>
+
+                <div>
+                    <label>Address</label>
+                    <p>Matara, Sri Lanka</p>
+                </div>
+
+                <div>
+                    <label>Registration Date</label>
+                    <p>01 January 2026</p>
+                </div>
+
+                <div>
+                    <label>First Purchase Date</label>
+                    <p>01 January 2026</p>
+                </div>
+
+                <div>
+                    <label>Last Purchase Date</label>
+                    <p>20 December 2026</p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Purchase History -->
+        <section class="details-card">
+
+            <div class="section-title">
+                <div>
+                    <h2>Purchase History</h2>
+                    <p>All invoices and purchased items.</p>
+                </div>
+
+                <span class="record-count">12 Invoices</span>
+            </div>
+
+            <div class="history-filters">
+
+                <div>
+                    <label>From Date</label>
+                    <input type="date">
+                </div>
+
+                <div>
+                    <label>To Date</label>
+                    <input type="date">
+                </div>
+
+                <button class="apply-btn">Apply Filter</button>
+
+                <button class="clear-btn">Reset</button>
+
+            </div>
+
+            <div class="table-wrapper">
+
+                <table class="details-table">
+
+                    <thead>
+                        <tr>
+                            <th>Invoice No.</th>
+                            <th>Order Date</th>
+                            <th>Invoice Date</th>
+                            <th>Items Purchased</th>
+                            <th>Total Amount</th>
+                            <th>Paid</th>
+                            <th>Balance</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>RSK-2026-0001</td>
+                            <td>01 Jan 2026</td>
+                            <td>01 Jan 2026</td>
+                            <td>Gutter, Downpipe</td>
+                            <td>Rs. 25,000</td>
+                            <td>Rs. 25,000</td>
+                            <td>Rs. 0</td>
+                            <td><span class="paid-status">Paid</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>RSK-2026-0008</td>
+                            <td>10 Dec 2026</td>
+                            <td>10 Dec 2026</td>
+                            <td>Gutter</td>
+                            <td>Rs. 45,000</td>
+                            <td>Rs. 25,000</td>
+                            <td>Rs. 20,000</td>
+                            <td><span class="pending-status">Unpaid</span></td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- Payment History -->
+        <section class="details-card">
+
+            <div class="section-title">
+                <div>
+                    <h2>Payment History</h2>
+                    <p>All payments received from this customer.</p>
+                </div>
+
+                <span class="record-count">Payment Records</span>
+            </div>
+
+            <div class="table-wrapper">
+
+                <table class="details-table">
+
+                    <thead>
+                        <tr>
+                            <th>Payment ID</th>
+                            <th>Invoice No.</th>
+                            <th>Payment Date</th>
+                            <th>Payment Method</th>
+                            <th>Amount Paid</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>PAY-001</td>
+                            <td>RSK-2026-0001</td>
+                            <td>01 Jan 2026</td>
+                            <td>Cash</td>
+                            <td>Rs. 25,000</td>
+                            <td>Full Payment</td>
+                        </tr>
+
+                        <tr>
+                            <td>PAY-002</td>
+                            <td>RSK-2026-0008</td>
+                            <td>10 Dec 2026</td>
+                            <td>Bank Transfer</td>
+                            <td>Rs. 25,000</td>
+                            <td>Partial Payment</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- Invoice Date Tracking -->
+        <section class="details-card">
+
+            <div class="section-title">
+                <div>
+                    <h2>Invoice Date Tracking</h2>
+                    <p>Important dates related to customer orders and invoices.</p>
+                </div>
+            </div>
+
+            <div class="date-tracking-grid">
+
+                <div>
+                    <label>Latest Order Date</label>
+                    <p>10 December 2026</p>
+                </div>
+
+                <div>
+                    <label>Latest Invoice Date</label>
+                    <p>10 December 2026</p>
+                </div>
+
+                <div>
+                    <label>Last Modified Date</label>
+                    <p>12 December 2026</p>
+                </div>
+
+                <div>
+                    <label>Last Payment Date</label>
+                    <p>10 December 2026</p>
+                </div>
+
+                <div>
+                    <label>Next Due Date</label>
+                    <p>30 December 2026</p>
+                </div>
+
+                <div>
+                    <label>Last Delivery Date</label>
+                    <p>15 December 2026</p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            © 2026 RSK Gutters. All rights reserved.
+            <br>
+            Developed by Savindi Layanga.
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>
