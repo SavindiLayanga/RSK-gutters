@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings | RSK Gutters</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/form.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+
+<div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <h2>RSK <span>GUTTERS</span></h2>
+            <p>Invoice Management</p>
+        </div>
+
+        <nav class="nav-menu">
+            <p class="menu-title">MAIN MENU</p>
+
+            <a href="../index.html" class="nav-link">
+                <span>&#9632;</span> Dashboard
+            </a>
+
+            <a href="create-invoice.html" class="nav-link">
+                <span>&#43;</span> Create Invoice
+            </a>
+
+            <a href="invoice-history.html" class="nav-link">
+                <span>&#9776;</span> Invoice History
+            </a>
+
+            <a href="customers.html" class="nav-link">
+                <span>&#9786;</span> Customers
+            </a>
+
+            <p class="menu-title settings-title">PREFERENCES</p>
+
+            <a href="settings.html" class="nav-link active">
+                <span>&#9881;</span> Settings
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>RSK Gutters</p>
+            <small>Invoice Generator v1.0</small>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h2>Settings</h2>
+                <p>Manage business details and invoice data.</p>
+            </div>
+        </header>
+
+        <form id="settingsForm">
+            <section class="form-card">
+                <div class="form-section-title">
+                    <h3>Business Information</h3>
+                    <p>These details appear on your invoices.</p>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Business Name</label>
+                        <input type="text" id="settingBusinessName" value="RSK Gutters">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Phone Numbers</label>
+                        <input type="text" id="settingPhone" value="077 0095180 / 074 4063752">
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Email / Social</label>
+                        <input type="text" id="settingEmail" placeholder="Email or Facebook page">
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Footer Text</label>
+                        <input type="text" id="settingFooter" value="&copy; 2026 RSK Gutters. All Rights Reserved.">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="submit-btn">Save Settings</button>
+                </div>
+            </section>
+        </form>
+
+        <section class="form-card">
+            <div class="form-section-title">
+                <h3>Data Management</h3>
+                <p>Back up or restore your local invoice data.</p>
+            </div>
+
+            <p id="dataSummary" style="font-size:13px; color:#666; margin-bottom:18px;">Loading data...</p>
+
+            <div class="form-actions" style="justify-content:flex-start; flex-wrap:wrap;">
+                <button type="button" class="cancel-btn" id="exportBtn">Export Backup (JSON)</button>
+                <button type="button" class="cancel-btn" id="importBtn">Import Backup</button>
+                <input type="file" id="importFile" accept="application/json,.json" style="display:none;">
+                <button type="button" class="delete-data-btn" id="clearDataBtn">Clear All Invoice Data</button>
+            </div>
+        </section>
+
+        <footer class="footer">
+            &copy; 2026 RSK Gutters. All Rights Reserved.
+            <br>
+            Developed by Savindi Layanga
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="../js/settings.js"></script>
+</body>
+</html>
