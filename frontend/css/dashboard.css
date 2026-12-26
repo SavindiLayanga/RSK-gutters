@@ -1,17 +1,259 @@
-/* Dashboard dynamic helpers */
-.recent-status {
-    display: inline-block;
-    padding: 5px 10px;
-    border-radius: 4px;
-    font-size: 10px;
-    font-weight: 700;
+/* Dashboard analytics */
+.stats-grid {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
 }
-.recent-status.original { background: #e9f5ed; color: #267442; }
-.recent-status.edited { background: #ffe9e9; color: #d12626; }
-.recent-action {
+
+.stats-grid .stat-card {
+    padding: 16px 18px;
+}
+
+.stats-grid .stat-icon {
+    width: 36px;
+    height: 36px;
+    margin-bottom: 10px;
+    font-size: 15px;
+}
+
+.stats-grid .stat-card p {
+    margin-bottom: 6px;
+    font-size: 11px;
+}
+
+.stats-grid .stat-card h2 {
+    font-size: 20px;
+    margin-bottom: 4px;
+    line-height: 1.2;
+}
+
+.stats-grid .stat-card small {
+    font-size: 10px;
+}
+
+.analytics-section {
+    margin-bottom: 30px;
+}
+
+.analytics-header {
+    margin-bottom: 18px;
+}
+
+.analytics-header h3 {
+    font-size: 17px;
+    margin-bottom: 6px;
     color: #222;
-    text-decoration: none;
+}
+
+.analytics-header p {
+    font-size: 12px;
+    color: #888;
+}
+
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.chart-card {
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 9px;
+    padding: 22px;
+    min-width: 0;
+}
+
+.chart-card-wide {
+    grid-column: span 2;
+}
+
+.chart-card-header {
+    margin-bottom: 18px;
+}
+
+.chart-card-header h4 {
+    font-size: 14px;
+    color: #222;
+    margin-bottom: 5px;
+}
+
+.chart-card-header p {
+    font-size: 11px;
+    color: #999;
+}
+
+/* Vertical bar chart */
+.bar-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    height: 240px;
+    padding-top: 10px;
+}
+
+.chart-col {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+}
+
+.chart-bar-wrap {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: linear-gradient(to top, #f7f7f7 0%, #fbfbfb 100%);
+    border-radius: 6px 6px 0 0;
+    position: relative;
+    padding: 0 4px;
+}
+
+.chart-bar {
+    width: 100%;
+    max-width: 52px;
+    background: linear-gradient(180deg, #5a6573 0%, #3a424d 100%);
+    border-radius: 5px 5px 0 0;
+    min-height: 2px;
+    position: relative;
+    transition: height 0.3s ease;
+}
+
+.chart-bar.bar-best {
+    background: linear-gradient(180deg, #3f9a63 0%, #2f7a4f 100%);
+}
+
+.chart-bar-value {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 9px;
+    color: #666;
+    white-space: nowrap;
     font-weight: 600;
+}
+
+.chart-label {
+    margin-top: 10px;
+    font-size: 10px;
+    color: #777;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.chart-sub {
+    margin-top: 3px;
+    font-size: 9px;
+    color: #aaa;
+}
+
+/* Horizontal bars */
+.hbar-group {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 180px;
+    justify-content: center;
+}
+
+.hbar-row { width: 100%; }
+
+.hbar-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    color: #555;
+    margin-bottom: 7px;
+}
+
+.hbar-label strong {
+    color: #222;
+    white-space: nowrap;
     font-size: 12px;
 }
-.recent-action:hover { text-decoration: underline; }
+
+.hbar-label .muted {
+    color: #999;
+    font-weight: 400;
+}
+
+.hbar-track {
+    width: 100%;
+    height: 12px;
+    background: #f0f0f0;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.hbar-fill {
+    height: 100%;
+    border-radius: 999px;
+    min-width: 0;
+    transition: width 0.3s ease;
+    background: #5b6b7f;
+}
+
+.hbar-fill.fill-best {
+    background: #2f855a;
+}
+
+.rank-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    background: #f0f0f0;
+    color: #555;
+    font-size: 10px;
+    font-weight: 700;
+    margin-right: 6px;
+}
+
+.income-note {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #666;
+}
+
+.income-note strong {
+    color: #2f7a4f;
+}
+
+.empty-chart {
+    color: #999;
+    font-size: 13px;
+    padding: 30px 0;
+    text-align: center;
+}
+
+@media (max-width: 1000px) {
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+    .chart-card-wide {
+        grid-column: span 1;
+    }
+}
+
+@media (max-width: 700px) {
+    .bar-chart { height: 180px; gap: 6px; }
+    .chart-bar-value { font-size: 8px; }
+}
+
+@media (max-width: 480px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
