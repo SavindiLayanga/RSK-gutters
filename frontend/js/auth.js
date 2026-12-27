@@ -52,6 +52,53 @@
     return getUsers().find(u => String(u.username || "").trim().toLowerCase() === clean) || null;
   }
 
+  function createAccount(data) {
+    ensureSeed();
+    const username = String(data.username || "").trim();
+    const displayName = String(data.displayName || "").trim() || username;
+    const password = String(data.password || "");
+
+    if (!/^[a-zA-Z0-9_.-]{3,30}$/.test(username)) {
+      return { ok: false, error: "Username must be 3-30 characters (letters, numbers, _, ., -)." };
+    }
+    if (findUser(username)) {
+      return { ok: false, error: "That username is already taken." };
+    }
+    if (password.length < 6) {
+      return { ok: false, error: "Password must be at least 6 characters." };
+    }
+    if (password !== data.confirmPassword) {
+      return { ok: false, error: "Passwords do not match." };
+    }
+
+    const salt = "rsk-" + cryptoRandom() + "-" + Date.now();
+    const user = {
+      id: "user-" + cryptoRandom(),
+      username: username,
+      displayName: displayName,
+      salt: salt,
+      passwordHash: hashPassword(password, salt),
+      role: "user",
+      createdAt: new Date().toISOString()
+    };
+
+    const users = getUsers();
+    users.push(user);
+    saveUsers(users);
+    return { ok: true, user: user };
+  }
+
+  function cryptoRandom() {
+    try {
+      const arr = new Uint32Array(2);
+      if (global.crypto && global.crypto.getRandomValues) {
+        global.crypto.getRandomValues(arr);
+        return arr[0].toString(16) + arr[1].toString(16);
+      }
+    } catch (e) {}
+    return Math.random().toString(16).slice(2) + Math.random().toString(16).slice(2);
+  }
+
   function login(username, password) {
     ensureSeed();
     const user = findUser(username);
@@ -135,6 +182,7 @@
 
   global.RskAuth = {
     ensureSeed,
+    createAccount,
     login,
     setRemember,
     currentUser,
