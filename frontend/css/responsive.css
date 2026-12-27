@@ -29,3 +29,13 @@
     .invoice-header { grid-template-columns: 1fr; }
     .header-divider { display: none; }
 }
+.logout-user {
+    margin-left: auto;
+    font-size: 10px;
+    color: #777;
+    max-width: 95px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.nav-link:hover .logout-user { color: #bbb; }
