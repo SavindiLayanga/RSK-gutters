@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | RSK Gutters</title>
+
+    <link rel="stylesheet" href="css/login.css">
+    <script src="js/auth.js"></script>
+</head>
+<body>
+
+    <main class="login-card">
+
+        <div class="login-logo">
+            <img src="assets/images/rsk-logo.png" alt="RSK Gutters Logo">
+            <h2>RSK <span>GUTTERS</span></h2>
+            <p>Invoice Management</p>
+        </div>
+
+        <h3>Create an account</h3>
+        <p class="login-subtitle">Set up your login to access the invoice system.</p>
+
+        <div class="login-error" id="registerError" role="alert"></div>
+
+        <form id="registerForm" novalidate>
+
+            <div class="form-group">
+                <label for="displayName">Full Name</label>
+                <input type="text" id="displayName" name="displayName" placeholder="Enter your name" autocomplete="name">
+            </div>
+
+            <div class="form-group">
+                <label for="username">Username *</label>
+                <input type="text" id="username" name="username" placeholder="3-30 characters" autocomplete="username" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password *</label>
+                <input type="password" id="password" name="password" placeholder="At least 6 characters" autocomplete="new-password" required>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password *</label>
+                <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Re-enter password" autocomplete="new-password" required>
+            </div>
+
+            <button type="submit" class="login-btn" id="registerBtn">Create Account</button>
+
+        </form>
+
+        <div class="login-hint">
+            Already have an account? <a href="login.html">Sign in</a>
+        </div>
+
+        <div class="login-footer">
+            &copy; 2026 RSK Gutters. All rights reserved.<br>
+            Developed by Savindi Layanga
+        </div>
+
+    </main>
+
+    <script src="js/create-account.js"></script>
+</body>
+</html>
