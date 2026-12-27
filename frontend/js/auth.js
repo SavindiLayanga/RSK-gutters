@@ -1,4 +1,4 @@
-// Shared authentication helpers (localStorage based, ready for future account creation)
+// Single admin account authentication (no sign-up)
 (function (global) {
   const USERS_KEY = "rskUsers";
   const SESSION_KEY = "rskSession";
@@ -32,90 +32,44 @@
     localStorage.setItem(USERS_KEY, JSON.stringify(users));
   }
 
+  // Single fixed admin account only. No sign-up / additional accounts.
+  const ADMIN_USERNAME = "admin";
+  const ADMIN_PASSWORD = "admin123";
+  const ADMIN_SALT = "rsk-admin-only";
+
   function ensureSeed() {
-    const users = getUsers();
-    if (users.length > 0) return;
-    const salt = "rsk-admin-default";
+    const passwordHash = hashPassword(ADMIN_PASSWORD, ADMIN_SALT);
+    const existing = getUsers();
+    if (existing.length === 1 && existing[0].username === ADMIN_USERNAME && existing[0].passwordHash === passwordHash) {
+      return;
+    }
+    // Always reset to exactly one admin account (removes any previously created accounts)
     saveUsers([{
       id: "user-admin",
-      username: "admin",
+      username: ADMIN_USERNAME,
       displayName: "RSK Admin",
-      salt: salt,
-      passwordHash: hashPassword("admin123", salt),
+      salt: ADMIN_SALT,
+      passwordHash: passwordHash,
       role: "admin",
       createdAt: new Date().toISOString()
     }]);
   }
 
-  function findUser(username) {
-    const clean = String(username || "").trim().toLowerCase();
-    return getUsers().find(u => String(u.username || "").trim().toLowerCase() === clean) || null;
-  }
-
-  function createAccount(data) {
-    ensureSeed();
-    const username = String(data.username || "").trim();
-    const displayName = String(data.displayName || "").trim() || username;
-    const password = String(data.password || "");
-
-    if (!/^[a-zA-Z0-9_.-]{3,30}$/.test(username)) {
-      return { ok: false, error: "Username must be 3-30 characters (letters, numbers, _, ., -)." };
-    }
-    if (findUser(username)) {
-      return { ok: false, error: "That username is already taken." };
-    }
-    if (password.length < 6) {
-      return { ok: false, error: "Password must be at least 6 characters." };
-    }
-    if (password !== data.confirmPassword) {
-      return { ok: false, error: "Passwords do not match." };
-    }
-
-    const salt = "rsk-" + cryptoRandom() + "-" + Date.now();
-    const user = {
-      id: "user-" + cryptoRandom(),
-      username: username,
-      displayName: displayName,
-      salt: salt,
-      passwordHash: hashPassword(password, salt),
-      role: "user",
-      createdAt: new Date().toISOString()
-    };
-
-    const users = getUsers();
-    users.push(user);
-    saveUsers(users);
-    return { ok: true, user: user };
-  }
-
-  function cryptoRandom() {
-    try {
-      const arr = new Uint32Array(2);
-      if (global.crypto && global.crypto.getRandomValues) {
-        global.crypto.getRandomValues(arr);
-        return arr[0].toString(16) + arr[1].toString(16);
-      }
-    } catch (e) {}
-    return Math.random().toString(16).slice(2) + Math.random().toString(16).slice(2);
-  }
-
   function login(username, password) {
     ensureSeed();
-    const user = findUser(username);
-    if (!user) return { ok: false, error: "Invalid username or password." };
-    if (hashPassword(password, user.salt) !== user.passwordHash) {
+    const clean = String(username || "").trim().toLowerCase();
+    if (clean !== ADMIN_USERNAME || password !== ADMIN_PASSWORD) {
       return { ok: false, error: "Invalid username or password." };
     }
     const session = {
-      id: user.id,
-      username: user.username,
-      displayName: user.displayName || user.username,
-      role: user.role || "user",
+      id: "user-admin",
+      username: ADMIN_USERNAME,
+      displayName: "RSK Admin",
+      role: "admin",
       loginAt: new Date().toISOString()
     };
     const serialized = JSON.stringify(session);
     sessionStorage.setItem(SESSION_KEY, serialized);
-    // Keep remember flag separately so caller can decide
     return { ok: true, user: session, serialized: serialized };
   }
 
@@ -182,7 +136,6 @@
 
   global.RskAuth = {
     ensureSeed,
-    createAccount,
     login,
     setRemember,
     currentUser,
