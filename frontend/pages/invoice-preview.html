@@ -8,7 +8,7 @@
 
     <link rel="stylesheet" href="../css/invoice.css">
     <link rel="stylesheet" href="../css/responsive.css">
-<script src="../js/auth.js"></script>
+    <script src="../js/auth.js"></script>
     <script>RskAuth.requireAuth("../login.html");</script>
 </head>
 <body data-auth="protected" data-login-url="../login.html">
@@ -26,6 +26,13 @@
     </div>
 
     <main class="invoice-page">
+
+        <!-- Top decorative band -->
+        <div class="invoice-band invoice-band-top">
+            <img src="../assets/images/invoice-top.jpg" alt="" class="invoice-band-img">
+        </div>
+
+        <div class="invoice-content">
 
         <!-- Header -->
         <header class="invoice-header">
@@ -152,6 +159,13 @@
             <p>CUSTOMER SIGNATURE</p>
         </section>
 
+        </div>
+
+        <!-- Bottom decorative band -->
+        <div class="invoice-band invoice-band-bottom">
+            <img src="../assets/images/invoice-bottom.jpg" alt="" class="invoice-band-img">
+        </div>
+
         <!-- Footer -->
         <footer class="invoice-footer">
             <p id="previewFooter">&copy; 2026 RSK Gutters. All Rights Reserved.</p>
@@ -159,6 +173,7 @@
 
     </main>
 
+    <script src="../js/invoice-assets.js"></script>
     <script src="../js/pdf.js"></script>
     <script src="../js/invoice-preview.js"></script>
 
