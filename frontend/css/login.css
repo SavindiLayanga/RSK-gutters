@@ -152,13 +152,7 @@ body {
     color: #444;
 }
 
-.login-hint a {
-    color: #171717;
-    font-weight: 600;
-    text-decoration: none;
-}
 
-.login-hint a:hover { text-decoration: underline; }
 
 .login-footer {
     text-align: center;
