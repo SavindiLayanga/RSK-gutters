@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/responsive.css">
     <link rel="stylesheet" href="../css/form.css">
+    <link rel="stylesheet" href="../css/live-preview.css">
 <script src="../js/auth.js"></script>
     <script>RskAuth.requireAuth("../login.html");</script>
 </head>
@@ -65,10 +66,15 @@
                 <p>Create a new customer invoice.</p>
             </div>
 
-            <a href="../index.html" class="back-btn">
-                &larr; Back to Dashboard
-            </a>
+            <div class="topbar-actions">
+                <a href="#livePreviewPanel" class="preview-jump-btn">Live Preview &darr;</a>
+                <a href="../index.html" class="back-btn">
+                    &larr; Back to Dashboard
+                </a>
+            </div>
         </header>
+
+        <div class="create-invoice-layout">
 
         <form id="invoiceForm">
 
@@ -304,12 +310,36 @@
                     type="submit"
                     class="submit-btn"
                 >
-                    Generate Invoice Preview &rarr;
+                    Save &amp; Open Full Preview &rarr;
                 </button>
 
             </div>
 
         </form>
+
+        <!-- Live Invoice Preview (same page, updates as you type) -->
+        <aside class="live-preview-panel" id="livePreviewPanel">
+            <div class="live-preview-head">
+                <h3>Live Invoice Preview</h3>
+                <span class="live-preview-badge">AUTOMATIC</span>
+            </div>
+            <p class="live-preview-sub">Updates instantly as you fill in the form.</p>
+
+            <div class="live-preview-viewport" id="livePreviewViewport">
+                <iframe
+                    id="livePreviewFrame"
+                    src="invoice-preview-frame.html"
+                    title="Live Invoice Preview"
+                ></iframe>
+            </div>
+
+            <div class="live-preview-actions">
+                <button type="button" class="preview-pdf-btn" id="liveDownloadPdfBtn">Download PDF</button>
+                <button type="button" id="livePrintBtn">Print</button>
+            </div>
+        </aside>
+
+        </div>
 
         <footer class="footer">
             © 2026 RSK Gutters. All Rights Reserved.
@@ -322,6 +352,8 @@
 </div>
 
 <script src="../js/invoice-calculation.js"></script>
+<script src="../js/invoice-assets.js"></script>
+<script src="../js/pdf.js"></script>
 <script src="../js/invoice-form.js"></script>
 
 </body>
