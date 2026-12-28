@@ -1,4 +1,3 @@
-
 * {
     margin: 0;
     padding: 0;
@@ -9,71 +8,130 @@ body {
     font-family: Arial, Helvetica, sans-serif;
     background: #e9e9e9;
     color: #222;
+    min-width: 210mm;
+    overflow-x: auto;
 }
 
 /* Toolbar */
 
 .preview-toolbar {
-    max-width: 900px;
+    width: 210mm;
     margin: 25px auto;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
 }
 
 .back-btn,
-.print-btn {
+.print-btn,
+.toolbar-btn {
     text-decoration: none;
     border: none;
-    padding: 12px 20px;
+    padding: 12px 18px;
     border-radius: 5px;
     font-size: 13px;
     cursor: pointer;
 }
 
-.back-btn {
-    background: white;
+.back-btn,
+.edit-btn {
+    background: #fff;
     color: #222;
+}
+
+.pdf-btn {
+    background: #2d6cdf;
+    color: #fff;
 }
 
 .print-btn {
     background: #171717;
-    color: white;
+    color: #fff;
 }
 
-/* A4 Invoice */
+.toolbar-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+/* A4 Invoice (A4: 210mm x 297mm) */
 
 .invoice-page {
     width: 210mm;
-    min-height: 297mm;
+    min-width: 210mm;
+    height: 297mm;
     margin: 0 auto 40px;
-    padding: 14mm 13mm 20mm;
-    background: white;
+    padding: 0;
+    background: #fff;
     position: relative;
     overflow: hidden;
     display: flex;
     flex-direction: column;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
 }
+
+/* Decorative top/bottom bands — exact sizes from reference PDF (A4) */
+.invoice-band {
+    position: absolute;
+    line-height: 0;
+    z-index: 0;
+}
+.invoice-band-img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: fill;
+}
+/* Reference: 309.12pt x 73.45pt at top-right */
+.invoice-band-top {
+    top: 0;
+    right: 0;
+    width: 109.05mm;
+    height: 25.91mm;
+}
+/* Reference: 595.32pt x 117.2pt at bottom, 2.71pt from bottom edge */
+.invoice-band-bottom {
+    bottom: 1mm;
+    left: 0;
+    width: 100%;
+    height: 41.35mm;
+}
+
+.invoice-content {
+    padding: 6.6mm 12.7mm 44mm;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    z-index: 1;
+}
+
+/* bottom design provided by image band */
 
 /* Header */
 
 .invoice-header {
-    display: grid;
-    grid-template-columns: 1.1fr 2px 1fr;
-    align-items: center;
-    gap: 25px;
+    position: relative;
+    height: 48mm;
     min-height: 48mm;
 }
 
+/* Reference logo: x=19.1pt (6.74mm), y=6.61mm, 280.99pt x 135.55pt (99.14 x 47.82mm) */
 .brand-area {
-    text-align: center;
+    position: absolute;
+    left: -6mm;
+    top: 0;
+    width: 99.14mm;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .brand-logo {
     width: 100%;
-    padding: 0;
-    border: none;
-    transform: none;
 }
 
 .brand-logo img {
@@ -83,71 +141,61 @@ body {
     object-fit: contain;
 }
 
-.brand-logo h1 {
-    font-size: 43px;
-    font-weight: 900;
-    font-style: italic;
-    letter-spacing: -3px;
-}
-
-.brand-logo h2 {
-    font-size: 29px;
-    font-weight: 900;
-    font-style: italic;
-}
-
-.brand-logo p {
-    font-size: 11px;
-    font-weight: 700;
-    margin-top: 7px;
-}
-
 .header-divider {
-    width: 2px;
-    height: 37mm;
-    background: #222;
+    position: absolute;
+    left: 103mm;
+    top: 6mm;
+    width: 3px;
+    height: 38mm;
+    background: #111;
 }
 
+/* Reference contact icons start around x=131.6mm, y=17.5mm; placed below top band */
 .contact-details {
+    position: absolute;
+    left: 115.9mm;
+    top: 13.4mm;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 3.2mm;
 }
 
 .contact-row {
     display: flex;
     align-items: center;
-    gap: 12px;
-    font-size: 13px;
+    gap: 3mm;
+    font-size: 14px;
+    white-space: nowrap;
 }
 
 .contact-icon {
-    width: 27px;
-    height: 27px;
+    width: 7mm;
+    height: 7mm;
+    min-width: 7mm;
     background: #111;
-    color: white;
+    color: #fff;
     border-radius: 50%;
     display: flex;
     justify-content: center;
     align-items: center;
     font-weight: bold;
-    flex-shrink: 0;
 }
 
 /* Invoice Title */
 
 .invoice-title {
-    margin: 12mm 0 13mm;
-    position: relative;
+    height: 13mm;
+    margin: 4mm 0 9mm;
     display: flex;
     justify-content: center;
     align-items: center;
+    position: relative;
 }
 
 .title-line {
     position: absolute;
-    height: 4px;
     width: 100%;
+    height: 1mm;
     background: linear-gradient(
         to right,
         #ddd,
@@ -158,30 +206,63 @@ body {
 
 .invoice-title h2 {
     position: relative;
+    z-index: 2;
     background: #111;
-    color: white;
-    padding: 8px 40px;
-    font-size: 25px;
+    color: #fff;
+    padding: 1.5mm 12mm;
+    font-size: 19px;
     letter-spacing: 1px;
-    border-radius: 0 0 5px 5px;
-    box-shadow: 0 3px 5px #999;
+    border-radius: 0 0 2mm 2mm;
+    box-shadow: 0 2px 4px #999;
+}
+
+.invoice-meta {
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 2mm;
+    font-size: 10px;
+    color: #555;
+    white-space: nowrap;
+}
+
+.preview-status {
+    display: inline-block;
+    padding: 1mm 2mm;
+    border-radius: 4px;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.preview-status.original {
+    background: #e9f5ed;
+    color: #267442;
+}
+
+.preview-status.edited {
+    background: #ffe9e9;
+    color: #d12626;
 }
 
 /* Customer Details */
 
 .customer-details {
-    margin-bottom: 11mm;
+    margin-top: 4mm;
+    margin-bottom: 8mm;
 }
 
 .customer-details p {
     font-size: 12px;
-    margin-bottom: 11px;
-    line-height: 1.4;
+    margin-bottom: 2.2mm;
+    line-height: 1.3;
 }
 
 .customer-details strong {
     font-weight: 700;
-    margin-right: 5px;
+    margin-right: 1mm;
 }
 
 .customer-details span {
@@ -194,42 +275,46 @@ body {
     width: 100%;
     border-collapse: collapse;
     table-layout: fixed;
-    font-size: 11px;
+    font-size: 10px;
 }
 
 .invoice-table th {
-    background: #242424;
-    color: white;
+    background: #262626;
+    color: #fff;
     font-weight: 400;
-    height: 14mm;
+    height: 12.9mm;
     text-align: center;
     border: 1px solid #999;
 }
 
-.invoice-table th:nth-child(1) {
+.invoice-table th:nth-child(1),
+.invoice-table td:nth-child(1) {
     width: 43%;
 }
 
-.invoice-table th:nth-child(2) {
+.invoice-table th:nth-child(2),
+.invoice-table td:nth-child(2) {
     width: 21%;
 }
 
-.invoice-table th:nth-child(3) {
+.invoice-table th:nth-child(3),
+.invoice-table td:nth-child(3) {
     width: 19%;
 }
 
-.invoice-table th:nth-child(4) {
+.invoice-table th:nth-child(4),
+.invoice-table td:nth-child(4) {
     width: 17%;
 }
 
 .invoice-table td {
     border: 1px solid #c9c9c9;
-    padding: 5px 7px;
-    height: 7mm;
+    padding: 1mm 2mm;
+    height: 5.5mm;
 }
 
-.invoice-table tbody td:nth-child(1),
-.invoice-table tfoot td:nth-child(1) {
+.invoice-table tbody td:first-child,
+.invoice-table tfoot td:first-child {
     text-align: left;
 }
 
@@ -245,9 +330,9 @@ body {
 /* Payment Summary */
 
 .payment-summary {
-    width: 72mm;
+    width: 69mm;
     margin-left: auto;
-    margin-top: 19mm;
+    margin-top: 17mm;
     border: 1px solid #aaa;
 }
 
@@ -255,9 +340,9 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 7px 9px;
+    padding: 1.5mm 2.5mm;
     border-bottom: 1px solid #aaa;
-    font-size: 12px;
+    font-size: 11px;
     color: #555;
 }
 
@@ -268,49 +353,52 @@ body {
 /* Signature */
 
 .signature-section {
-    margin-top: 17mm;
-    margin-left: 15mm;
-    width: 55mm;
+    margin-top: 15mm;
+    margin-left: 12mm;
+    width: 45mm;
     text-align: center;
 }
 
 .signature-line {
     border-bottom: 2px dotted #333;
     width: 100%;
-    margin-bottom: 8px;
+    margin-bottom: 6mm;
 }
 
 .signature-section p {
-    font-size: 12px;
+    font-size: 11px;
     color: #555;
 }
 
 /* Footer */
 
 .invoice-footer {
-    margin-top: auto;
-    padding-top: 15mm;
+    position: absolute;
+    bottom: 43.5mm;
+    left: 0;
+    width: 100%;
+    padding: 0 12.7mm;
     text-align: center;
     font-size: 9px;
     color: #777;
-}
-
-.invoice-footer small {
-    display: block;
-    margin-top: 4px;
+    z-index: 1;
 }
 
 /* Print */
 
 @page {
-    size: A4;
+    size: A4 portrait;
     margin: 0;
 }
 
 @media print {
-
+    html,
     body {
-        background: white;
+        width: 210mm;
+        height: 297mm;
+        margin: 0;
+        padding: 0;
+        background: #fff;
     }
 
     .preview-toolbar {
@@ -318,53 +406,15 @@ body {
     }
 
     .invoice-page {
-        width: 210mm;
-        min-height: 297mm;
-        height: 297mm;
-        margin: 0;
-        padding: 14mm 13mm 20mm;
-        box-shadow: none;
+        width: 210mm !important;
+        height: 297mm !important;
+        min-width: 210mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        overflow: hidden !important;
+        break-after: avoid;
         print-color-adjust: exact;
         -webkit-print-color-adjust: exact;
-        break-after: avoid;
     }
-
-}
-/* Preview toolbar & invoice metadata */
-.toolbar-actions {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-}
-.toolbar-btn {
-    border: none;
-    padding: 12px 18px;
-    border-radius: 5px;
-    font-size: 13px;
-    cursor: pointer;
-}
-.edit-btn { background: #fff; color: #222; border: 1px solid #ddd; }
-.pdf-btn { background: #2d6cdf; color: #fff; }
-.edit-btn:hover { background: #f3f3f3; }
-.pdf-btn:hover { background: #1e57bd; }
-.invoice-meta {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 12px;
-    color: #555;
-    margin-top: 4px;
-}
-.preview-status {
-    display: inline-block;
-    padding: 4px 10px;
-    border-radius: 4px;
-    font-size: 10px;
-    font-weight: 700;
-}
-.preview-status.original { background: #e9f5ed; color: #267442; }
-.preview-status.edited { background: #ffe9e9; color: #d12626; }
-
-@media print {
-    .toolbar-btn { display: none !important; }
 }
