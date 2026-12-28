@@ -25,9 +25,6 @@
     .stats-grid, .history-stats { grid-template-columns: 1fr; }
     .preview-toolbar { flex-direction: column; gap: 12px; margin: 15px; }
     .toolbar-actions { flex-wrap: wrap; justify-content: center; }
-    .invoice-page { width: 100%; min-height: auto; padding: 15px; }
-    .invoice-header { grid-template-columns: 1fr; }
-    .header-divider { display: none; }
 }
 .logout-user {
     margin-left: auto;
