@@ -1,6 +1,8 @@
 const itemRows = document.getElementById("itemRows");
 const addItemBtn = document.getElementById("addItemBtn");
 const invoiceForm = document.getElementById("invoiceForm");
+const livePreviewFrame = document.getElementById("livePreviewFrame");
+const livePreviewViewport = document.getElementById("livePreviewViewport");
 
 // DATE MANAGEMENT
 function getTodayDate() {
@@ -75,7 +77,7 @@ function setupEditMode() {
 
     if (titleEl) titleEl.textContent = "Edit Invoice";
     if (subtitleEl) subtitleEl.textContent = "Update the selected invoice details.";
-    if (submitBtn) submitBtn.textContent = "Update Invoice Preview \u2192";
+    if (submitBtn) submitBtn.textContent = "Save & Open Full Preview \u2192";
     const resetBtn = document.getElementById("resetBtn");
     if (resetBtn) resetBtn.textContent = "Cancel Edit";
     if (invoiceNumberInput) invoiceNumberInput.value = editingInvoice.invoiceNumber || "DRAFT";
@@ -119,6 +121,7 @@ function setupEditMode() {
 
     updateRemoveButtons();
     calculateInvoice();
+    syncLivePreview();
 }
 
 // ADD NEW ITEM
@@ -143,6 +146,7 @@ addItemBtn.addEventListener("click", function () {
     itemRows.appendChild(newRow);
     updateRemoveButtons();
     calculateInvoice();
+    syncLivePreview();
 });
 
 // REMOVE ITEM
@@ -153,6 +157,7 @@ itemRows.addEventListener("click", function (event) {
             row.remove();
             updateRemoveButtons();
             calculateInvoice();
+            syncLivePreview();
         }
     }
 });
@@ -335,10 +340,120 @@ document.getElementById("resetBtn").addEventListener("click", function () {
         `;
         document.getElementById("invoiceDate").value = getTodayDate();
         calculateInvoice();
+        syncLivePreview();
     }, 0);
 });
+
+// LIVE INVOICE PREVIEW (same page, updates while filling the form)
+function getPreviewSettings() {
+    try {
+        return JSON.parse(localStorage.getItem("rskSettings") || "{}");
+    } catch (e) {
+        return {};
+    }
+}
+
+function getTodayOrBlank() {
+    return document.getElementById("invoiceDate").value || getTodayDate();
+}
+
+function collectLiveData() {
+    const rows = document.querySelectorAll(".item-row");
+    const items = [];
+    let grandTotal = 0;
+
+    rows.forEach((row) => {
+        const description = row.querySelector(".item-description").value.trim();
+        const feetRaw = row.querySelector(".item-feet").value;
+        const priceRaw = row.querySelector(".item-price").value;
+        const feet = Number(feetRaw);
+        const price = Number(priceRaw);
+        const total = Number.isFinite(feet) && Number.isFinite(price) ? Number((feet * price).toFixed(2)) : 0;
+        grandTotal += total;
+        items.push({
+            description: description,
+            feet: feetRaw === "" ? "-" : feet,
+            price: price,
+            total: total
+        });
+    });
+
+    const discount = Number(document.getElementById("discount").value) || 0;
+    const advanced = Number(document.getElementById("advanced").value) || 0;
+    grandTotal = Number(grandTotal.toFixed(2));
+    const subTotal = Number((grandTotal - discount - advanced).toFixed(2));
+
+    return {
+        invoiceNumber: document.getElementById("invoiceNumber").value || "DRAFT",
+        date: getTodayOrBlank(),
+        customerName: document.getElementById("customerName").value.trim(),
+        address: document.getElementById("customerAddress").value.trim(),
+        phone: document.getElementById("customerPhone").value.trim(),
+        items: items,
+        grandTotal: grandTotal,
+        discount: discount,
+        advanced: advanced,
+        subTotal: subTotal,
+        status: isEditMode ? "EDITED" : "ORIGINAL"
+    };
+}
+
+function scaleLivePreview() {
+    if (!livePreviewFrame || !livePreviewViewport) return;
+    const width = livePreviewViewport.clientWidth;
+    if (!width) return;
+    const a4WidthPx = (210 / 25.4) * 96; // 210mm in CSS pixels
+    const scale = width / a4WidthPx;
+    livePreviewFrame.style.transform = "scale(" + scale + ")";
+}
+
+function syncLivePreview() {
+    if (!livePreviewFrame || !livePreviewFrame.contentWindow) return;
+    scaleLivePreview();
+    livePreviewFrame.contentWindow.postMessage({
+        type: "RSK_PREVIEW_DATA",
+        invoice: collectLiveData(),
+        settings: getPreviewSettings()
+    }, "*");
+}
+
+if (livePreviewFrame) {
+    livePreviewFrame.addEventListener("load", syncLivePreview);
+    window.addEventListener("resize", scaleLivePreview);
+    window.addEventListener("message", function (event) {
+        if (event.data && event.data.type === "RSK_PREVIEW_READY") {
+            syncLivePreview();
+        }
+    });
+}
+
+invoiceForm.addEventListener("input", syncLivePreview);
+invoiceForm.addEventListener("change", syncLivePreview);
+
+const livePdfBtn = document.getElementById("liveDownloadPdfBtn");
+if (livePdfBtn) {
+    livePdfBtn.addEventListener("click", function () {
+        if (typeof downloadInvoicePdf === "function") {
+            downloadInvoicePdf(collectLiveData());
+        }
+    });
+}
+
+const livePrintBtn = document.getElementById("livePrintBtn");
+if (livePrintBtn) {
+    livePrintBtn.addEventListener("click", function () {
+        if (livePreviewFrame && livePreviewFrame.contentWindow) {
+            syncLivePreview();
+            livePreviewFrame.contentWindow.focus();
+            setTimeout(function () {
+                livePreviewFrame.contentWindow.print();
+            }, 80);
+        }
+    });
+}
 
 // Initial setup
 setupEditMode();
 updateRemoveButtons();
 calculateInvoice();
+syncLivePreview();
