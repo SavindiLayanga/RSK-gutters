@@ -110,7 +110,7 @@ function setupEditMode() {
             </td>
             <td class="item-total">0.00</td>
             <td>
-                <button type="button" class="remove-item">X</button>
+                <button type="button" class="remove-item">&times;</button>
             </td>
         `;
         row.querySelector(".item-description").value = item.description || "";
@@ -140,7 +140,7 @@ addItemBtn.addEventListener("click", function () {
         </td>
         <td class="item-total">0.00</td>
         <td>
-            <button type="button" class="remove-item">X</button>
+            <button type="button" class="remove-item">&times;</button>
         </td>
     `;
     itemRows.appendChild(newRow);
@@ -334,7 +334,7 @@ document.getElementById("resetBtn").addEventListener("click", function () {
                 </td>
                 <td class="item-total">0.00</td>
                 <td>
-                    <button type="button" class="remove-item" disabled>X</button>
+                    <button type="button" class="remove-item" disabled>&times;</button>
                 </td>
             </tr>
         `;
