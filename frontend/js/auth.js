@@ -73,6 +73,14 @@
     return { ok: true, user: session, serialized: serialized };
   }
 
+  function verifyPassword(password) {
+    ensureSeed();
+    const users = getUsers();
+    const admin = users.find((u) => u.username === ADMIN_USERNAME);
+    if (!admin || !admin.passwordHash) return false;
+    return hashPassword(password, admin.salt || ADMIN_SALT) === admin.passwordHash;
+  }
+
   function setRemember(session) {
     if (session) localStorage.setItem(REMEMBER_KEY, JSON.stringify(session));
     else localStorage.removeItem(REMEMBER_KEY);
@@ -137,6 +145,7 @@
   global.RskAuth = {
     ensureSeed,
     login,
+    verifyPassword,
     setRemember,
     currentUser,
     isAuthenticated,
