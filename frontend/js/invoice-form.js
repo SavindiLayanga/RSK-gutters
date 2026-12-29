@@ -9,13 +9,86 @@ const CUSTOM_ITEM_VALUE = "__CUSTOM__";
 
 function buildItemOptions() {
     if (!window.RskItemCatalog) return '<option value="">-- Select Item --</option>';
+    const esc = RskItemCatalog.escapeHtml;
     const options = ['<option value="">-- Select Item --</option>'];
     RskItemCatalog.ITEMS.forEach((item) => {
-        const safe = item.name.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-        options.push('<option value="' + safe + '">' + safe + '</option>');
+        RskItemCatalog.COLORS.forEach((color) => {
+            const value = esc(RskItemCatalog.makeOptionValue(item.name, color.name));
+            const label = esc(item.name) + " - " + esc(color.name);
+            options.push('<option value="' + value + '">' + label + "</option>");
+        });
     });
     options.push('<option value="' + CUSTOM_ITEM_VALUE + '">Other / Custom item...</option>');
     return options.join("");
+}
+
+function buildColorCircles(activeColor, clickable) {
+    if (!window.RskItemCatalog) return "";
+    const esc = RskItemCatalog.escapeHtml;
+    return RskItemCatalog.COLORS.map((color) => {
+        const selected = color.name === activeColor ? " selected" : "";
+        const tag = clickable ? "button" : "i";
+        const type = clickable ? ' type="button"' : "";
+        return '<' + tag + type + ' class="color-circle' + selected + '"' +
+            ' data-color="' + esc(color.name) + '"' +
+            ' style="background:' + esc(color.hex) + '"' +
+            ' title="' + esc(color.name) + '"' +
+            ' aria-label="' + esc(color.name) + '"></' + tag + ">";
+    }).join("");
+}
+
+function buildPickerMenu() {
+    if (!window.RskItemCatalog) return "";
+    const esc = RskItemCatalog.escapeHtml;
+    const rows = RskItemCatalog.ITEMS.map((item) => {
+        return '<div class="item-picker-option" data-item-name="' + esc(item.name) + '">' +
+            '<span class="item-picker-name">' + esc(item.name) + "</span>" +
+            '<span class="item-picker-circles">' + buildColorCircles("", true) + "</span>" +
+            "</div>";
+    });
+    rows.push('<button type="button" class="item-picker-option item-picker-custom-option">' +
+        "Other / Custom item..." + "</button>");
+    return '<div class="item-picker-menu" role="listbox" hidden>' + rows.join("") + "</div>";
+}
+
+function initPicker(row) {
+    const picker = row.querySelector(".item-picker");
+    if (!picker) return;
+    picker.innerHTML =
+        '<button type="button" class="item-picker-trigger" aria-haspopup="listbox" aria-expanded="false">' +
+            '<span class="item-picker-label">-- Select Item --</span>' +
+            '<span class="item-picker-trigger-circles">' + buildColorCircles("", false) + "</span>" +
+            '<span class="item-picker-caret">&#9662;</span>' +
+        "</button>" + buildPickerMenu();
+
+    const customSwatches = row.querySelector(".item-custom-swatches");
+    if (customSwatches) customSwatches.innerHTML = buildColorCircles("", true);
+}
+
+function renderPickerTrigger(row) {
+    const picker = row.querySelector(".item-picker");
+    if (!picker) return;
+    const item = getRowItem(row);
+    const label = picker.querySelector(".item-picker-label");
+    label.textContent = item.description || "-- Select Item --";
+    picker.querySelectorAll(".item-picker-trigger-circles .color-circle").forEach((circle) => {
+        circle.classList.toggle("selected", !!item.color && circle.dataset.color === item.color);
+        circle.classList.toggle("dim", !!item.color && circle.dataset.color !== item.color);
+    });
+
+    const customSwatches = row.querySelector(".item-custom-swatches");
+    if (customSwatches) {
+        customSwatches.querySelectorAll(".color-circle").forEach((circle) => {
+            circle.classList.toggle("selected", circle.dataset.color === item.color);
+        });
+    }
+}
+
+function closeAllPickers() {
+    document.querySelectorAll(".item-picker-menu").forEach((menu) => { menu.hidden = true; });
+    document.querySelectorAll(".item-picker-trigger").forEach((trigger) => {
+        trigger.setAttribute("aria-expanded", "false");
+    });
 }
 
 function createItemRow() {
@@ -23,8 +96,11 @@ function createItemRow() {
     row.classList.add("item-row");
     row.innerHTML = `
         <td>
-            <select class="item-description" required>${buildItemOptions()}</select>
+            <div class="item-picker"></div>
+            <select class="item-description" required hidden>${buildItemOptions()}</select>
             <input type="text" class="item-custom-text" placeholder="Enter custom item description" hidden>
+            <input type="hidden" class="item-custom-color" value="">
+            <div class="item-custom-swatches" hidden></div>
         </td>
         <td>
             <input type="number" class="item-feet" min="0.01" step="0.01" placeholder="0" required>
@@ -37,67 +113,100 @@ function createItemRow() {
             <button type="button" class="remove-item">&times;</button>
         </td>
     `;
+    initPicker(row);
     return row;
 }
 
 function populateItemRow(row, item) {
     const select = row.querySelector(".item-description");
     const customInput = row.querySelector(".item-custom-text");
+    const customColor = row.querySelector(".item-custom-color");
+    const customSwatches = row.querySelector(".item-custom-swatches");
     select.innerHTML = buildItemOptions();
+    if (!row.querySelector(".item-picker-trigger")) initPicker(row);
 
     const description = item.description || "";
+    const color = item.color || "";
     const known = window.RskItemCatalog ? RskItemCatalog.findItem(description) : null;
+    const validColor = window.RskItemCatalog && RskItemCatalog.findColor(color);
 
     if (known) {
-        select.value = known.name;
+        const chosenColor = validColor ? color : RskItemCatalog.COLORS[0].name;
+        select.value = RskItemCatalog.makeOptionValue(known.name, chosenColor);
         customInput.value = "";
         customInput.hidden = true;
+        customColor.value = "";
+        if (customSwatches) customSwatches.hidden = true;
         row.dataset.priceManual = item.priceManual ? "true" : "false";
     } else {
         select.value = CUSTOM_ITEM_VALUE;
         customInput.value = description;
         customInput.hidden = false;
+        customColor.value = validColor ? color : "";
+        if (customSwatches) customSwatches.hidden = false;
         row.dataset.priceManual = "true";
     }
 
+    renderPickerTrigger(row);
     row.querySelector(".item-feet").value = item.feet ?? "";
     row.querySelector(".item-price").value = item.price ?? "";
 }
 
-function getRowDescription(row) {
+// Returns { description, color }; color is metadata only (never printed on the invoice).
+function getRowItem(row) {
     const select = row.querySelector(".item-description");
     if (select.value === CUSTOM_ITEM_VALUE) {
-        return row.querySelector(".item-custom-text").value.trim();
+        return {
+            description: row.querySelector(".item-custom-text").value.trim(),
+            color: row.querySelector(".item-custom-color").value || ""
+        };
     }
-    return select.value;
+    const parsed = window.RskItemCatalog
+        ? RskItemCatalog.parseOptionValue(select.value)
+        : { name: select.value, color: "" };
+    return { description: parsed.name, color: parsed.color };
+}
+
+function getRowDescription(row) {
+    return getRowItem(row).description;
 }
 
 function applyCatalogPrice(row, isUserSelection) {
     const select = row.querySelector(".item-description");
     const customInput = row.querySelector(".item-custom-text");
+    const customColor = row.querySelector(".item-custom-color");
+    const customSwatches = row.querySelector(".item-custom-swatches");
     const priceInput = row.querySelector(".item-price");
     const steel = steelTypeSelect ? steelTypeSelect.value : "union";
 
     if (select.value === CUSTOM_ITEM_VALUE) {
         customInput.hidden = false;
+        if (customSwatches) customSwatches.hidden = false;
         row.dataset.priceManual = "true";
         if (isUserSelection) {
             priceInput.value = "";
             customInput.focus();
         }
+        renderPickerTrigger(row);
         return;
     }
 
     customInput.hidden = true;
     customInput.value = "";
+    customColor.value = "";
+    if (customSwatches) customSwatches.hidden = true;
 
     if (!select.value) {
         row.dataset.priceManual = "true";
         if (isUserSelection) priceInput.value = "";
+        renderPickerTrigger(row);
         return;
     }
 
-    const rate = window.RskItemCatalog ? RskItemCatalog.getPrice(select.value, steel) : null;
+    const itemName = window.RskItemCatalog
+        ? RskItemCatalog.parseOptionValue(select.value).name
+        : select.value;
+    const rate = window.RskItemCatalog ? RskItemCatalog.getPrice(itemName, steel) : null;
     if (typeof rate === "number") {
         priceInput.value = rate;
         row.dataset.priceManual = "false";
@@ -108,6 +217,7 @@ function applyCatalogPrice(row, isUserSelection) {
             priceInput.placeholder = "Enter rate";
         }
     }
+    renderPickerTrigger(row);
 }
 
 function refreshCatalogPrices() {
@@ -136,6 +246,65 @@ if (steelTypeSelect) {
         syncLivePreview();
     });
 }
+
+itemRows.addEventListener("click", function (event) {
+    const trigger = event.target.closest(".item-picker-trigger");
+    if (trigger) {
+        const menu = trigger.parentElement.querySelector(".item-picker-menu");
+        const shouldOpen = menu.hidden;
+        closeAllPickers();
+        if (shouldOpen) {
+            const rect = trigger.getBoundingClientRect();
+            menu.style.position = "fixed";
+            menu.style.top = (rect.bottom + 4) + "px";
+            menu.style.left = rect.left + "px";
+            menu.style.width = Math.max(rect.width, 300) + "px";
+            menu.hidden = false;
+        }
+        trigger.setAttribute("aria-expanded", String(shouldOpen));
+        return;
+    }
+
+    const menuSwatch = event.target.closest(".item-picker-menu .color-circle");
+    if (menuSwatch && window.RskItemCatalog) {
+        const row = menuSwatch.closest(".item-row");
+        const option = menuSwatch.closest(".item-picker-option");
+        const select = row.querySelector(".item-description");
+        select.value = RskItemCatalog.makeOptionValue(option.dataset.itemName, menuSwatch.dataset.color);
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+        closeAllPickers();
+        return;
+    }
+
+    const customOption = event.target.closest(".item-picker-custom-option");
+    if (customOption) {
+        const row = customOption.closest(".item-row");
+        const select = row.querySelector(".item-description");
+        select.value = CUSTOM_ITEM_VALUE;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+        closeAllPickers();
+        return;
+    }
+
+    const customSwatch = event.target.closest(".item-custom-swatches .color-circle");
+    if (customSwatch) {
+        const row = customSwatch.closest(".item-row");
+        row.querySelector(".item-custom-color").value = customSwatch.dataset.color;
+        renderPickerTrigger(row);
+        return;
+    }
+});
+
+document.addEventListener("click", function (event) {
+    if (!event.target.closest(".item-picker")) closeAllPickers();
+});
+
+document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") closeAllPickers();
+});
+
+window.addEventListener("resize", closeAllPickers);
+window.addEventListener("scroll", closeAllPickers, true);
 
 itemRows.addEventListener("change", function (event) {
     if (event.target.classList.contains("item-description")) {
@@ -321,7 +490,8 @@ function collectFormData() {
     let grandTotal = 0;
 
     for (const row of rows) {
-        const description = getRowDescription(row);
+        const rowItem = getRowItem(row);
+        const description = rowItem.description;
         const feet = Number(row.querySelector(".item-feet").value);
         const price = Number(row.querySelector(".item-price").value);
 
@@ -332,7 +502,7 @@ function collectFormData() {
 
         const total = Number((feet * price).toFixed(2));
         grandTotal += total;
-        items.push({ description, feet, price, total });
+        items.push({ description, color: rowItem.color, feet, price, total });
     }
 
     grandTotal = Number(grandTotal.toFixed(2));
