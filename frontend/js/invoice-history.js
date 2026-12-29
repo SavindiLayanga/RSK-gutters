@@ -46,6 +46,68 @@ function formatEditedDate(date) {
     });
 }
 
+function renderColorsCell(invoice, cell) {
+    const catalog = window.RskItemCatalog;
+    const items = Array.isArray(invoice.items) ? invoice.items : [];
+    const groups = new Map();
+
+    items.forEach((item) => {
+        const color = item && item.color ? String(item.color).trim() : "";
+        if (!color) return;
+        if (!groups.has(color)) groups.set(color, []);
+        groups.get(color).push(item.description || "-");
+    });
+
+    if (groups.size === 0) {
+        cell.textContent = "-";
+        cell.className = "no-edit";
+        return;
+    }
+
+    cell.className = "colors-cell";
+
+    const detail = items
+        .filter((item) => item && item.color)
+        .map((item) => (item.description || "-") + " : " + item.color)
+        .join(", ");
+
+    const order = catalog ? catalog.COLORS.map((c) => c.name) : ["Maroon", "Black", "Silver"];
+    const sortedColors = Array.from(groups.keys()).sort((a, b) => {
+        const ai = order.indexOf(a);
+        const bi = order.indexOf(b);
+        if (ai === -1 && bi === -1) return a.localeCompare(b);
+        if (ai === -1) return 1;
+        if (bi === -1) return -1;
+        return ai - bi;
+    });
+
+    sortedColors.forEach((color) => {
+        const entry = catalog ? catalog.findColor(color) : null;
+        const badge = document.createElement("span");
+        badge.className = "color-badge";
+        badge.title = groups.get(color).map((desc) => desc + " - " + color).join("\n");
+
+        const dot = document.createElement("i");
+        dot.className = "color-dot";
+        dot.style.backgroundColor = entry ? entry.hex : "#888";
+
+        const label = document.createElement("span");
+        label.textContent = color + " (" + groups.get(color).length + ")";
+
+        badge.appendChild(dot);
+        badge.appendChild(label);
+        cell.appendChild(badge);
+    });
+
+    if (detail) {
+        const note = document.createElement("div");
+        note.className = "color-detail";
+        note.textContent = detail;
+        note.title = detail;
+        cell.appendChild(note);
+    }
+}
+
 function updateStatistics(invoices) {
     const original = invoices.filter(invoice => invoice.status !== "EDITED").length;
     const edited = invoices.filter(invoice => invoice.status === "EDITED").length;
@@ -79,7 +141,7 @@ function renderInvoices() {
     if (filteredInvoices.length === 0) {
         const row = document.createElement("tr");
         const cell = document.createElement("td");
-        cell.colSpan = 8;
+        cell.colSpan = 9;
         cell.className = "empty-history";
         cell.textContent = "No invoices found.";
         row.appendChild(cell);
@@ -117,6 +179,11 @@ function renderInvoices() {
             editedCell.textContent = formatEditedDate(invoice.updatedAt);
             editedCell.className = isEdited ? "last-edited" : "no-edit";
             row.appendChild(editedCell);
+
+            // Colors (internal only; never printed on the invoice)
+            const colorsCell = document.createElement("td");
+            renderColorsCell(invoice, colorsCell);
+            row.appendChild(colorsCell);
 
             // Actions
             const actionCell = document.createElement("td");
