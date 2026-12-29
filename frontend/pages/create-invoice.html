@@ -190,13 +190,16 @@
 
                             <tr class="item-row">
                                 <td>
-                                    <select class="item-description" required></select>
+                                    <div class="item-picker"></div>
+                                    <select class="item-description" required hidden></select>
                                     <input
                                         type="text"
                                         class="item-custom-text"
                                         placeholder="Enter custom item description"
                                         hidden
                                     >
+                                    <input type="hidden" class="item-custom-color" value="">
+                                    <div class="item-custom-swatches" hidden></div>
                                 </td>
 
                                 <td>
