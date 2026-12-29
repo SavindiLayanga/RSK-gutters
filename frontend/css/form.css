@@ -192,15 +192,137 @@
     background: white;
 }
 
-.items-table select.item-description:focus {
+/* Item picker with 3 color circles */
+
+.item-picker {
+    position: relative;
+}
+
+.item-picker-trigger {
+    width: 100%;
+    min-width: 200px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    background: white;
+    font-family: inherit;
+    font-size: 11px;
+    color: #222;
+    text-align: left;
+    cursor: pointer;
+}
+
+.item-picker-trigger:hover,
+.item-picker-trigger[aria-expanded="true"] {
     border-color: #555;
+}
+
+.item-picker-label {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.item-picker-trigger-circles,
+.item-picker-circles {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+}
+
+.color-circle {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    padding: 0;
+    display: inline-block;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.item-picker-trigger-circles .color-circle {
+    width: 11px;
+    height: 11px;
+    cursor: default;
+}
+
+.color-circle:hover {
+    transform: scale(1.2);
+}
+
+.color-circle.dim {
+    opacity: 0.3;
+}
+
+.color-circle.selected {
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3px #171717;
+}
+
+.item-picker-caret {
+    color: #888;
+    font-size: 10px;
+}
+
+.item-picker-menu {
+    z-index: 60;
+    max-height: 290px;
+    overflow-y: auto;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+}
+
+.item-picker-menu[hidden] {
+    display: none;
+}
+
+.item-picker-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 9px 11px;
+    border: none;
+    border-bottom: 1px solid #f2f2f2;
+    background: white;
+    font-family: inherit;
+    font-size: 11px;
+    color: #222;
+    text-align: left;
+    cursor: pointer;
+}
+
+.item-picker-option:hover {
+    background: #f6f6f6;
+}
+
+.item-picker-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .item-custom-text {
     margin-top: 7px;
 }
 
-.item-custom-text[hidden] {
+.item-custom-swatches {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 7px;
+}
+
+.item-custom-text[hidden],
+.item-custom-swatches[hidden] {
     display: none;
 }
 
