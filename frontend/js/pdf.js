@@ -62,7 +62,7 @@
     const settings = getSettings();
     const businessName = settings.businessName || "RSK GUTTERS";
     const phone = settings.phone || "077 0095180 / 074 4063752";
-    const email = settings.email || phone;
+    const whatsapp = settings.whatsapp || settings.phone || "077 0095180 / 074 4063752";
     const footer = settings.footer || "(c) 2026 RSK Gutters. All Rights Reserved.";
 
     const text = (x, yPos, str, size, bold, color) => {
@@ -106,7 +106,7 @@
     // --- Contact details (below top band) ---
     const contactRows = [
       ["T", phone],
-      ["@", email],
+      ["W", whatsapp],
       ["f", businessName]
     ];
     contactRows.forEach((row, i) => {
