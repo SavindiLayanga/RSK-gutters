@@ -3,6 +3,157 @@ const addItemBtn = document.getElementById("addItemBtn");
 const invoiceForm = document.getElementById("invoiceForm");
 const livePreviewFrame = document.getElementById("livePreviewFrame");
 const livePreviewViewport = document.getElementById("livePreviewViewport");
+const steelTypeSelect = document.getElementById("steelType");
+
+const CUSTOM_ITEM_VALUE = "__CUSTOM__";
+
+function buildItemOptions() {
+    if (!window.RskItemCatalog) return '<option value="">-- Select Item --</option>';
+    const options = ['<option value="">-- Select Item --</option>'];
+    RskItemCatalog.ITEMS.forEach((item) => {
+        const safe = item.name.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+        options.push('<option value="' + safe + '">' + safe + '</option>');
+    });
+    options.push('<option value="' + CUSTOM_ITEM_VALUE + '">Other / Custom item...</option>');
+    return options.join("");
+}
+
+function createItemRow() {
+    const row = document.createElement("tr");
+    row.classList.add("item-row");
+    row.innerHTML = `
+        <td>
+            <select class="item-description" required>${buildItemOptions()}</select>
+            <input type="text" class="item-custom-text" placeholder="Enter custom item description" hidden>
+        </td>
+        <td>
+            <input type="number" class="item-feet" min="0.01" step="0.01" placeholder="0" required>
+        </td>
+        <td>
+            <input type="number" class="item-price" min="0" step="0.01" placeholder="0.00" required>
+        </td>
+        <td class="item-total">0.00</td>
+        <td>
+            <button type="button" class="remove-item">&times;</button>
+        </td>
+    `;
+    return row;
+}
+
+function populateItemRow(row, item) {
+    const select = row.querySelector(".item-description");
+    const customInput = row.querySelector(".item-custom-text");
+    select.innerHTML = buildItemOptions();
+
+    const description = item.description || "";
+    const known = window.RskItemCatalog ? RskItemCatalog.findItem(description) : null;
+
+    if (known) {
+        select.value = known.name;
+        customInput.value = "";
+        customInput.hidden = true;
+        row.dataset.priceManual = item.priceManual ? "true" : "false";
+    } else {
+        select.value = CUSTOM_ITEM_VALUE;
+        customInput.value = description;
+        customInput.hidden = false;
+        row.dataset.priceManual = "true";
+    }
+
+    row.querySelector(".item-feet").value = item.feet ?? "";
+    row.querySelector(".item-price").value = item.price ?? "";
+}
+
+function getRowDescription(row) {
+    const select = row.querySelector(".item-description");
+    if (select.value === CUSTOM_ITEM_VALUE) {
+        return row.querySelector(".item-custom-text").value.trim();
+    }
+    return select.value;
+}
+
+function applyCatalogPrice(row, isUserSelection) {
+    const select = row.querySelector(".item-description");
+    const customInput = row.querySelector(".item-custom-text");
+    const priceInput = row.querySelector(".item-price");
+    const steel = steelTypeSelect ? steelTypeSelect.value : "union";
+
+    if (select.value === CUSTOM_ITEM_VALUE) {
+        customInput.hidden = false;
+        row.dataset.priceManual = "true";
+        if (isUserSelection) {
+            priceInput.value = "";
+            customInput.focus();
+        }
+        return;
+    }
+
+    customInput.hidden = true;
+    customInput.value = "";
+
+    if (!select.value) {
+        row.dataset.priceManual = "true";
+        if (isUserSelection) priceInput.value = "";
+        return;
+    }
+
+    const rate = window.RskItemCatalog ? RskItemCatalog.getPrice(select.value, steel) : null;
+    if (typeof rate === "number") {
+        priceInput.value = rate;
+        row.dataset.priceManual = "false";
+    } else {
+        row.dataset.priceManual = "true";
+        if (isUserSelection) {
+            priceInput.value = "";
+            priceInput.placeholder = "Enter rate";
+        }
+    }
+}
+
+function refreshCatalogPrices() {
+    document.querySelectorAll(".item-row").forEach((row) => {
+        const value = row.querySelector(".item-description").value;
+        if (value && value !== CUSTOM_ITEM_VALUE && row.dataset.priceManual !== "true") {
+            applyCatalogPrice(row, false);
+        }
+    });
+}
+
+function setupSteelType() {
+    if (!steelTypeSelect || !window.RskItemCatalog) return;
+    steelTypeSelect.innerHTML = RskItemCatalog.STEEL_TYPES
+        .map((type) => '<option value="' + type.id + '">' + type.label + '</option>')
+        .join("");
+    const saved = editingInvoice && editingInvoice.materialType;
+    const valid = RskItemCatalog.STEEL_TYPES.some((t) => t.id === saved);
+    steelTypeSelect.value = valid ? saved : "union";
+}
+
+if (steelTypeSelect) {
+    steelTypeSelect.addEventListener("change", function () {
+        refreshCatalogPrices();
+        calculateInvoice();
+        syncLivePreview();
+    });
+}
+
+itemRows.addEventListener("change", function (event) {
+    if (event.target.classList.contains("item-description")) {
+        const row = event.target.closest(".item-row");
+        if (row) {
+            applyCatalogPrice(row, true);
+            calculateInvoice();
+            syncLivePreview();
+        }
+    }
+});
+
+itemRows.addEventListener("input", function (event) {
+    if (event.target.classList.contains("item-price")) {
+        const row = event.target.closest(".item-row");
+        if (row) row.dataset.priceManual = "true";
+    }
+});
 
 // DATE MANAGEMENT
 function getTodayDate() {
@@ -96,26 +247,13 @@ function setupEditMode() {
         : [{ description: "", feet: "", price: "", total: 0 }];
 
     items.forEach((item) => {
-        const row = document.createElement("tr");
-        row.classList.add("item-row");
-        row.innerHTML = `
-            <td>
-                <input type="text" class="item-description" placeholder="Enter item description" required>
-            </td>
-            <td>
-                <input type="number" class="item-feet" min="0.01" step="0.01" placeholder="0" required>
-            </td>
-            <td>
-                <input type="number" class="item-price" min="0" step="0.01" placeholder="0.00" required>
-            </td>
-            <td class="item-total">0.00</td>
-            <td>
-                <button type="button" class="remove-item">&times;</button>
-            </td>
-        `;
-        row.querySelector(".item-description").value = item.description || "";
-        row.querySelector(".item-feet").value = item.feet ?? "";
-        row.querySelector(".item-price").value = item.price ?? "";
+        const row = createItemRow();
+        populateItemRow(row, {
+            description: item.description || "",
+            feet: item.feet ?? "",
+            price: item.price ?? "",
+            priceManual: !editingInvoice.materialType
+        });
         itemRows.appendChild(row);
     });
 
@@ -126,23 +264,7 @@ function setupEditMode() {
 
 // ADD NEW ITEM
 addItemBtn.addEventListener("click", function () {
-    const newRow = document.createElement("tr");
-    newRow.classList.add("item-row");
-    newRow.innerHTML = `
-        <td>
-            <input type="text" class="item-description" placeholder="Enter item description" required>
-        </td>
-        <td>
-            <input type="number" class="item-feet" min="0.01" step="0.01" placeholder="0" required>
-        </td>
-        <td>
-            <input type="number" class="item-price" min="0" step="0.01" placeholder="0.00" required>
-        </td>
-        <td class="item-total">0.00</td>
-        <td>
-            <button type="button" class="remove-item">&times;</button>
-        </td>
-    `;
+    const newRow = createItemRow();
     itemRows.appendChild(newRow);
     updateRemoveButtons();
     calculateInvoice();
@@ -199,7 +321,7 @@ function collectFormData() {
     let grandTotal = 0;
 
     for (const row of rows) {
-        const description = row.querySelector(".item-description").value.trim();
+        const description = getRowDescription(row);
         const feet = Number(row.querySelector(".item-feet").value);
         const price = Number(row.querySelector(".item-price").value);
 
@@ -261,6 +383,7 @@ invoiceForm.addEventListener("submit", function (event) {
             phone: data.phone,
             date: data.date,
             items: data.items,
+            materialType: steelTypeSelect ? steelTypeSelect.value : "union",
             grandTotal: data.grandTotal,
             discount: data.discount,
             advanced: data.advanced,
@@ -280,6 +403,7 @@ invoiceForm.addEventListener("submit", function (event) {
             phone: data.phone,
             date: data.date,
             items: data.items,
+            materialType: steelTypeSelect ? steelTypeSelect.value : "union",
             grandTotal: data.grandTotal,
             discount: data.discount,
             advanced: data.advanced,
@@ -321,24 +445,10 @@ document.getElementById("resetBtn").addEventListener("click", function () {
     }
 
     setTimeout(function () {
-        itemRows.innerHTML = `
-            <tr class="item-row">
-                <td>
-                    <input type="text" class="item-description" placeholder="Enter item description" required>
-                </td>
-                <td>
-                    <input type="number" class="item-feet" min="0.01" step="0.01" placeholder="0" required>
-                </td>
-                <td>
-                    <input type="number" class="item-price" min="0" step="0.01" placeholder="0.00" required>
-                </td>
-                <td class="item-total">0.00</td>
-                <td>
-                    <button type="button" class="remove-item" disabled>&times;</button>
-                </td>
-            </tr>
-        `;
+        itemRows.replaceChildren(createItemRow());
+        if (steelTypeSelect) steelTypeSelect.value = "union";
         document.getElementById("invoiceDate").value = getTodayDate();
+        updateRemoveButtons();
         calculateInvoice();
         syncLivePreview();
     }, 0);
@@ -363,7 +473,7 @@ function collectLiveData() {
     let grandTotal = 0;
 
     rows.forEach((row) => {
-        const description = row.querySelector(".item-description").value.trim();
+        const description = getRowDescription(row);
         const feetRaw = row.querySelector(".item-feet").value;
         const priceRaw = row.querySelector(".item-price").value;
         const feet = Number(feetRaw);
@@ -453,6 +563,9 @@ if (livePrintBtn) {
 }
 
 // Initial setup
+setupSteelType();
+const firstRow = itemRows.querySelector(".item-row");
+if (firstRow) populateItemRow(firstRow, {});
 setupEditMode();
 updateRemoveButtons();
 calculateInvoice();
