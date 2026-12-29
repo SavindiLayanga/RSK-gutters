@@ -32,7 +32,7 @@
     const s = getSettings();
     document.getElementById("settingBusinessName").value = s.businessName || "RSK Gutters";
     document.getElementById("settingPhone").value = s.phone || "077 0095180 / 074 4063752";
-    document.getElementById("settingEmail").value = s.email || "";
+    document.getElementById("settingWhatsapp").value = s.whatsapp || s.phone || "077 0095180 / 074 4063752";
     document.getElementById("settingFooter").value = s.footer || "\u00A9 2026 RSK Gutters. All Rights Reserved.";
 
     document.getElementById("settingsForm").addEventListener("submit", (e) => {
@@ -40,7 +40,7 @@
       saveSettings({
         businessName: document.getElementById("settingBusinessName").value.trim(),
         phone: document.getElementById("settingPhone").value.trim(),
-        email: document.getElementById("settingEmail").value.trim(),
+        whatsapp: document.getElementById("settingWhatsapp").value.trim(),
         footer: document.getElementById("settingFooter").value.trim()
       });
       alert("Settings saved.");
