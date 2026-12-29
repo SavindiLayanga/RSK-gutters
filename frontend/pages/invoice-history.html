@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/responsive.css">
     <link rel="stylesheet" href="../css/history.css">
+    <link rel="stylesheet" href="../css/photos.css">
 <script src="../js/auth.js"></script>
     <script>RskAuth.requireAuth("../login.html");</script>
 </head>
@@ -152,13 +153,14 @@
                             <th>Status</th>
                             <th>Last Edited</th>
                             <th>Actions</th>
+                            <th>Work Photos</th>
                         </tr>
                     </thead>
 
                     <tbody id="invoiceHistoryBody">
 
                         <tr>
-                            <td colspan="7" class="empty-history">
+                            <td colspan="8" class="empty-history">
                                 No invoices found.
                             </td>
                         </tr>
@@ -185,6 +187,39 @@
 
 </div>
 
+<!-- Work Photos Modal -->
+<div class="photo-modal" id="photoModal" role="dialog" aria-modal="true" aria-labelledby="photoModalTitle">
+    <div class="photo-modal-box">
+        <div class="photo-modal-head">
+            <div>
+                <h3 id="photoModalTitle">Work Photos</h3>
+                <p id="photoModalSubtitle"></p>
+            </div>
+            <button type="button" class="photo-close-btn" id="photoCloseBtn" aria-label="Close">&times;</button>
+        </div>
+        <div class="photo-modal-body">
+            <div class="photo-drop-zone" id="photoDropZone">
+                <strong>Click to choose photos or drag them here</strong>
+                <span>Upload installation photos after the gutters are done (JPG, PNG, WebP)</span>
+            </div>
+            <input type="file" id="photoUploadInput" class="photo-upload-input" accept="image/*" multiple>
+            <div class="photo-upload-row">
+                <button type="button" class="photo-upload-btn" id="photoUploadBtn">Upload Photos</button>
+                <span class="photo-count" id="photoCount">0 photos</span>
+            </div>
+            <div class="photo-status" id="photoStatus"></div>
+            <div class="photo-gallery" id="photoGallery"></div>
+        </div>
+    </div>
+</div>
+
+<div class="photo-lightbox" id="photoLightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+    <button type="button" class="photo-lightbox-close" id="photoLightboxClose" aria-label="Close">&times;</button>
+    <img id="photoLightboxImg" src="" alt="">
+</div>
+
+<script src="../js/photo-storage.js"></script>
+<script src="../js/invoice-photos.js"></script>
 <script src="../js/invoice-history.js"></script>
 
 </body>
