@@ -91,11 +91,61 @@
       reader.readAsText(file);
     });
 
-    document.getElementById("clearDataBtn").addEventListener("click", () => {
+    const clearModal = document.getElementById("clearPasswordModal");
+    const clearForm = document.getElementById("clearPasswordForm");
+    const clearPasswordInput = document.getElementById("clearPasswordInput");
+    const clearPasswordError = document.getElementById("clearPasswordError");
+    const clearPasswordCancel = document.getElementById("clearPasswordCancel");
+
+    function openClearModal() {
+      clearPasswordInput.value = "";
+      clearPasswordError.hidden = true;
+      clearModal.hidden = false;
+      clearPasswordInput.focus();
+    }
+
+    function closeClearModal() {
+      clearModal.hidden = true;
+      clearPasswordInput.value = "";
+      clearPasswordError.hidden = true;
+    }
+
+    document.getElementById("clearDataBtn").addEventListener("click", openClearModal);
+    clearPasswordCancel.addEventListener("click", closeClearModal);
+
+    clearModal.addEventListener("click", (e) => {
+      if (e.target === clearModal) closeClearModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !clearModal.hidden) closeClearModal();
+    });
+
+    clearForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const password = clearPasswordInput.value;
+      const valid = !!(window.RskAuth && RskAuth.verifyPassword(password));
+
+      if (!valid) {
+        clearPasswordError.hidden = false;
+        clearPasswordInput.value = "";
+        clearPasswordInput.focus();
+        return;
+      }
+
       const count = getInvoices().length;
-      if (!confirm("Permanently delete all " + count + " invoices from this browser?")) return;
+      if (!confirm("Permanently delete all " + count + " invoices and their work photos from this browser?")) {
+        closeClearModal();
+        return;
+      }
+
       localStorage.removeItem("invoices");
       Object.keys(localStorage).filter(k => k.startsWith("invoiceCounter_")).forEach(k => localStorage.removeItem(k));
+      if (window.RskPhotoStorage && typeof RskPhotoStorage.clearAllPhotos === "function") {
+        await RskPhotoStorage.clearAllPhotos();
+      }
+
+      closeClearModal();
       alert("All invoice data cleared.");
       updateDataSummary();
     });
