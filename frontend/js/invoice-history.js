@@ -79,7 +79,7 @@ function renderInvoices() {
     if (filteredInvoices.length === 0) {
         const row = document.createElement("tr");
         const cell = document.createElement("td");
-        cell.colSpan = 7;
+        cell.colSpan = 8;
         cell.className = "empty-history";
         cell.textContent = "No invoices found.";
         row.appendChild(cell);
@@ -151,13 +151,40 @@ function renderInvoices() {
                 if (!confirm(`Delete invoice ${invoice.invoiceNumber || ""}? This cannot be undone.`)) return;
                 const remaining = getInvoices().filter(inv => inv.id !== invoice.id);
                 saveInvoices(remaining);
+                if (invoice.id && typeof RskPhotoStorage !== "undefined") {
+                    RskPhotoStorage.clearPhotos(invoice.id).catch(() => {});
+                }
                 renderInvoices();
             });
             actions.appendChild(deleteButton);
 
             actionCell.appendChild(actions);
             row.appendChild(actionCell);
+
+            // Work Photos (right-side column after Actions)
+            const photoCell = document.createElement("td");
+            const photoButton = document.createElement("button");
+            photoButton.type = "button";
+            photoButton.className = "action-btn photo-btn";
+            photoButton.dataset.invoiceId = invoice.id || "";
+            photoButton.textContent = "Photos";
+            photoButton.addEventListener("click", () => {
+                if (typeof window.openPhotoModal === "function") window.openPhotoModal(invoice);
+            });
+            photoCell.appendChild(photoButton);
+            row.appendChild(photoCell);
+
             historyBody.appendChild(row);
+
+            if (invoice.id && typeof RskPhotoStorage !== "undefined") {
+                RskPhotoStorage.getPhotos(invoice.id)
+                    .then(photos => {
+                        if (photoButton.isConnected) {
+                            photoButton.textContent = photos.length > 0 ? "Photos (" + photos.length + ")" : "Photos";
+                        }
+                    })
+                    .catch(() => {});
+            }
         });
     }
 
