@@ -16,7 +16,7 @@
     if (!settings || typeof settings !== "object") return;
     if (settings.businessName) setText("previewBusinessName", settings.businessName);
     if (settings.phone) setText("previewBusinessPhone", settings.phone);
-    if (settings.email) setText("previewBusinessEmail", settings.email);
+    if (settings.whatsapp) setText("previewBusinessWhatsapp", settings.whatsapp);
     if (settings.footer) setText("previewFooter", settings.footer);
   }
 
