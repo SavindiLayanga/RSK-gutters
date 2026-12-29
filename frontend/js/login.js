@@ -39,16 +39,19 @@
     loginBtn.disabled = true;
     loginBtn.textContent = "Signing in...";
 
-    const result = RskAuth.login(username, password);
+    // Let the "Signing in..." state paint before PBKDF2 verification runs.
+    setTimeout(() => {
+      const result = RskAuth.login(username, password);
 
-    if (!result.ok) {
-      showError(result.error);
-      loginBtn.disabled = false;
-      loginBtn.textContent = "Sign In";
-      return;
-    }
+      if (!result.ok) {
+        showError(result.error);
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Sign In";
+        return;
+      }
 
-    RskAuth.setRemember(document.getElementById("rememberMe").checked ? result.serialized : null);
-    window.location.href = "index.html";
+      RskAuth.setRemember(document.getElementById("rememberMe").checked ? result.serialized : null);
+      window.location.href = "index.html";
+    }, 30);
   });
 })();
