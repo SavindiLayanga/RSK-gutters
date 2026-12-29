@@ -1,5 +1,11 @@
-// Standard RSK Gutters item catalog and per-steel rates (per feet).
+// Standard RSK Gutters item catalog, color options and per-steel rates (per feet).
 (function (global) {
+  const COLORS = [
+    { name: "Maroon", hex: "#7b2432" },
+    { name: "Black", hex: "#1c1c1c" },
+    { name: "Silver", hex: "#b8bec6" }
+  ];
+
   const STEEL_TYPES = [
     { id: "union", label: "Union Steel (10Y Warranty)" },
     { id: "vietnam", label: "Vietnam Steel (5Y Warranty)" },
@@ -37,5 +43,37 @@
     return typeof value === "number" ? value : null;
   }
 
-  global.RskItemCatalog = { STEEL_TYPES, ITEMS, findItem, getPrice };
+  function findColor(name) {
+    return COLORS.find((c) => c.name === name) || null;
+  }
+
+  function makeOptionValue(itemName, colorName) {
+    return itemName + "|" + colorName;
+  }
+
+  function parseOptionValue(value) {
+    const idx = String(value || "").lastIndexOf("|");
+    if (idx === -1) return { name: String(value || ""), color: "" };
+    return { name: value.slice(0, idx), color: value.slice(idx + 1) };
+  }
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  global.RskItemCatalog = {
+    COLORS,
+    STEEL_TYPES,
+    ITEMS,
+    findItem,
+    getPrice,
+    findColor,
+    makeOptionValue,
+    parseOptionValue,
+    escapeHtml
+  };
 })(window);
