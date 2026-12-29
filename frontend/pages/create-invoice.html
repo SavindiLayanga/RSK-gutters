@@ -166,6 +166,12 @@
                     </button>
                 </div>
 
+                <div class="material-selector">
+                    <label for="steelType">Material / Steel Type</label>
+                    <select id="steelType"></select>
+                    <span class="material-hint">Choosing an item fills its rate. You can still edit the price.</span>
+                </div>
+
                 <div class="items-table-wrapper">
 
                     <table class="items-table">
@@ -184,11 +190,12 @@
 
                             <tr class="item-row">
                                 <td>
+                                    <select class="item-description" required></select>
                                     <input
                                         type="text"
-                                        class="item-description"
-                                        placeholder="Enter item description"
-                                        required
+                                        class="item-custom-text"
+                                        placeholder="Enter custom item description"
+                                        hidden
                                     >
                                 </td>
 
@@ -352,6 +359,7 @@
 </div>
 
 <script src="../js/invoice-calculation.js"></script>
+<script src="../js/item-catalog.js"></script>
 <script src="../js/invoice-assets.js"></script>
 <script src="../js/pdf.js"></script>
 <script src="../js/invoice-form.js"></script>
