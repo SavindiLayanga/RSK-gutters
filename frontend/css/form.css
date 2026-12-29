@@ -562,3 +562,117 @@
 .clear-password-actions button {
     padding: 11px 16px;
 }
+
+/* System security / change admin password */
+
+.security-card {
+    border-left: 3px solid #171717;
+}
+
+.password-strength {
+    margin-top: 8px;
+}
+
+.password-strength[hidden],
+.security-feedback[hidden] {
+    display: none;
+}
+
+.password-strength-bar {
+    height: 5px;
+    border-radius: 3px;
+    background: #eee;
+    overflow: hidden;
+}
+
+.password-strength-bar span {
+    display: block;
+    height: 100%;
+    width: 0;
+    transition: width 0.2s ease;
+}
+
+.password-strength-bar span.weak { background: #d64545; }
+.password-strength-bar span.fair { background: #d99b26; }
+.password-strength-bar span.strong { background: #2e8b57; }
+
+.password-strength-label {
+    margin: 5px 0 0;
+    font-size: 10px;
+    color: #777;
+}
+
+.password-rules {
+    list-style: none;
+    margin: 16px 0 12px;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 6px 14px;
+}
+
+.password-rules li {
+    font-size: 11px;
+    color: #888;
+    padding-left: 18px;
+    position: relative;
+}
+
+.password-rules li::before {
+    content: "\25CB";
+    position: absolute;
+    left: 0;
+    color: #bbb;
+}
+
+.password-rules li.met {
+    color: #2e8b57;
+}
+
+.password-rules li.met::before {
+    content: "\2713";
+    color: #2e8b57;
+    font-weight: bold;
+}
+
+.password-rules li.unmet::before {
+    content: "\2715";
+    color: #d64545;
+}
+
+.show-passwords-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    color: #555;
+    cursor: pointer;
+    user-select: none;
+}
+
+.security-feedback {
+    margin: 14px 0 0;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.security-feedback.error {
+    background: #fff2f2;
+    color: #c0392b;
+    border: 1px solid #f0c9c9;
+}
+
+.security-feedback.success {
+    background: #eefaf2;
+    color: #207242;
+    border: 1px solid #bfe6cf;
+}
+
+.security-note {
+    margin: 14px 0 0;
+    font-size: 11px;
+    color: #888;
+    line-height: 1.5;
+}
