@@ -99,6 +99,79 @@
             </section>
         </form>
 
+        <section class="form-card security-card">
+            <div class="form-section-title">
+                <h3>System Security</h3>
+                <p>Change the admin password used to sign in and protect your data.</p>
+            </div>
+
+            <form id="changePasswordForm" novalidate>
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label for="currentPassword">Current Password</label>
+                        <input
+                            type="password"
+                            id="currentPassword"
+                            autocomplete="current-password"
+                            placeholder="Enter current password"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newPassword">New Password</label>
+                        <input
+                            type="password"
+                            id="newPassword"
+                            autocomplete="new-password"
+                            placeholder="At least 12 characters"
+                            required
+                        >
+                        <div class="password-strength" id="passwordStrength" hidden>
+                            <div class="password-strength-bar"><span id="passwordStrengthFill"></span></div>
+                            <p class="password-strength-label" id="passwordStrengthLabel"></p>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmNewPassword">Confirm New Password</label>
+                        <input
+                            type="password"
+                            id="confirmNewPassword"
+                            autocomplete="new-password"
+                            placeholder="Re-enter new password"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <ul class="password-rules" id="passwordRules">
+                    <li data-rule="minLength">At least 12 characters (max 128)</li>
+                    <li data-rule="uppercase">Uppercase letter</li>
+                    <li data-rule="lowercase">Lowercase letter</li>
+                    <li data-rule="number">Number</li>
+                    <li data-rule="symbol">Special character</li>
+                    <li data-rule="notCommon">Not a common password or username</li>
+                    <li data-rule="notCurrent">Different from current password</li>
+                </ul>
+
+                <label class="show-passwords-toggle">
+                    <input type="checkbox" id="showPasswords"> Show passwords
+                </label>
+
+                <p class="security-feedback" id="passwordFeedback" hidden></p>
+
+                <div class="form-actions">
+                    <button type="submit" class="submit-btn" id="changePasswordBtn">Change Password</button>
+                </div>
+            </form>
+
+            <p class="security-note">
+                Passwords are stored as salted PBKDF2-SHA256 hashes. Changing the password signs out all other sessions;
+                5 failed attempts trigger a 60-second lockout.
+            </p>
+        </section>
+
         <section class="form-card">
             <div class="form-section-title">
                 <h3>Data Management</h3>
