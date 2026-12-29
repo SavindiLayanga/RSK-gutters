@@ -46,6 +46,119 @@
       alert("Settings saved.");
     });
 
+    const changeForm = document.getElementById("changePasswordForm");
+    const currentPasswordInput = document.getElementById("currentPassword");
+    const newPasswordInput = document.getElementById("newPassword");
+    const confirmPasswordInput = document.getElementById("confirmNewPassword");
+    const showPasswordsToggle = document.getElementById("showPasswords");
+    const strengthBox = document.getElementById("passwordStrength");
+    const strengthFill = document.getElementById("passwordStrengthFill");
+    const strengthLabel = document.getElementById("passwordStrengthLabel");
+    const rulesList = document.getElementById("passwordRules");
+    const feedback = document.getElementById("passwordFeedback");
+    const changeBtn = document.getElementById("changePasswordBtn");
+
+    function showFeedback(message, isError) {
+      feedback.textContent = message;
+      feedback.className = "security-feedback " + (isError ? "error" : "success");
+      feedback.hidden = false;
+    }
+
+    function updateStrength() {
+      if (!window.RskAuth) return;
+      if (!newPasswordInput.value) {
+        strengthBox.hidden = true;
+        rulesList.querySelectorAll("li").forEach((li) => li.classList.remove("met", "unmet"));
+        return;
+      }
+      const result = RskAuth.validatePasswordStrength(newPasswordInput.value, currentPasswordInput.value);
+      strengthBox.hidden = false;
+      strengthFill.style.width = Math.round((result.score / result.total) * 100) + "%";
+      strengthFill.className = result.ok ? "strong" : (result.score >= 6 ? "fair" : "weak");
+      strengthLabel.textContent = result.ok ? "Strong password" : "Keep going — " + result.error;
+      rulesList.querySelectorAll("li[data-rule]").forEach((li) => {
+        const rule = li.getAttribute("data-rule");
+        const met = result.rules[rule] === true;
+        li.classList.toggle("met", met);
+        li.classList.toggle("unmet", !met);
+      });
+    }
+
+    newPasswordInput.addEventListener("input", () => {
+      updateStrength();
+      feedback.hidden = true;
+    });
+    currentPasswordInput.addEventListener("input", () => {
+      updateStrength();
+      feedback.hidden = true;
+    });
+    confirmPasswordInput.addEventListener("input", () => {
+      feedback.hidden = true;
+    });
+
+    showPasswordsToggle.addEventListener("change", () => {
+      const type = showPasswordsToggle.checked ? "text" : "password";
+      [currentPasswordInput, newPasswordInput, confirmPasswordInput].forEach((el) => {
+        el.type = type;
+      });
+    });
+
+    changeForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!window.RskAuth) return;
+
+      const lock = RskAuth.lockoutInfo("password");
+      if (lock.locked) {
+        showFeedback("Too many failed attempts. Try again in " + lock.remainingSeconds + " seconds.", true);
+        return;
+      }
+
+      const current = currentPasswordInput.value;
+      const next = newPasswordInput.value;
+      const confirm = confirmPasswordInput.value;
+
+      if (!current || !next || !confirm) {
+        showFeedback("Fill in all three password fields.", true);
+        return;
+      }
+      if (next !== confirm) {
+        showFeedback("New password and confirmation do not match.", true);
+        return;
+      }
+      const strength = RskAuth.validatePasswordStrength(next, current);
+      if (!strength.ok) {
+        showFeedback(strength.error, true);
+        updateStrength();
+        return;
+      }
+
+      changeBtn.disabled = true;
+      changeBtn.textContent = "Updating...";
+      feedback.hidden = true;
+
+      // Let the UI paint before the PBKDF2 computation runs.
+      setTimeout(() => {
+        try {
+          const result = RskAuth.changePassword(current, next);
+          if (result.ok) {
+            changeForm.reset();
+            [currentPasswordInput, newPasswordInput, confirmPasswordInput].forEach((el) => {
+              el.type = "password";
+            });
+            showPasswordsToggle.checked = false;
+            updateStrength();
+            showFeedback("Password changed successfully. Other signed-in sessions have been revoked.", false);
+          } else {
+            showFeedback(result.error, true);
+          }
+        } catch (err) {
+          showFeedback("Unable to change password: " + err.message, true);
+        }
+        changeBtn.disabled = false;
+        changeBtn.textContent = "Change Password";
+      }, 30);
+    });
+
     document.getElementById("exportBtn").addEventListener("click", () => {
       const data = {
         exportedAt: new Date().toISOString(),
@@ -127,6 +240,10 @@
       const valid = !!(window.RskAuth && RskAuth.verifyPassword(password));
 
       if (!valid) {
+        const lock = window.RskAuth && RskAuth.lockoutInfo("password");
+        clearPasswordError.textContent = lock && lock.locked
+          ? "Too many wrong attempts. Try again in " + lock.remainingSeconds + " seconds."
+          : "Incorrect password. Invoice data was not cleared.";
         clearPasswordError.hidden = false;
         clearPasswordInput.value = "";
         clearPasswordInput.focus();
