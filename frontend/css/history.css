@@ -94,7 +94,7 @@
 .history-table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 850px;
+    min-width: 960px;
 }
 
 .history-table th {
