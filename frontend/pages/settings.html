@@ -115,6 +115,32 @@
             </div>
         </section>
 
+        <!-- Admin password confirmation before clearing data -->
+        <div class="clear-password-modal" id="clearPasswordModal" hidden>
+            <div class="clear-password-box" role="dialog" aria-modal="true" aria-labelledby="clearPasswordTitle">
+                <h3 id="clearPasswordTitle">Admin Password Required</h3>
+                <p>Enter the admin password to clear all invoice data. If the password is wrong, nothing will be deleted.</p>
+
+                <form id="clearPasswordForm">
+                    <label for="clearPasswordInput">Admin Password</label>
+                    <input
+                        type="password"
+                        id="clearPasswordInput"
+                        autocomplete="current-password"
+                        placeholder="Enter admin password"
+                        required
+                    >
+                    <p class="clear-password-error" id="clearPasswordError" hidden>
+                        Incorrect password. Invoice data was not cleared.
+                    </p>
+                    <div class="clear-password-actions">
+                        <button type="button" class="cancel-btn" id="clearPasswordCancel">Cancel</button>
+                        <button type="submit" class="delete-data-btn">Verify &amp; Clear</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
         <footer class="footer">
             &copy; 2026 RSK Gutters. All Rights Reserved.
             <br>
@@ -125,6 +151,7 @@
 
 </div>
 
+<script src="../js/photo-storage.js"></script>
 <script src="../js/settings.js"></script>
 </body>
 </html>
