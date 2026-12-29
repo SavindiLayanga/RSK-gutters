@@ -147,6 +147,17 @@
     }
   }
 
+  async function clearAllPhotos() {
+    const cleared = await withDb((db) => new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, "readwrite");
+      tx.objectStore(STORE).clear();
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
+    }));
+    localStorage.removeItem(LS_KEY);
+    return cleared !== null;
+  }
+
   function compressImage(file) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -184,6 +195,7 @@
     addPhotos,
     deletePhoto,
     clearPhotos,
+    clearAllPhotos,
     compressImage
   };
 })(window);
