@@ -84,7 +84,6 @@ function loadInvoicePreview() {
         });
     }
 
-    // Apply saved business settings (if any)
     try {
         const settings = JSON.parse(localStorage.getItem("rskSettings") || "{}");
         if (settings.businessName) {
@@ -120,4 +119,22 @@ function loadInvoicePreview() {
     }
 }
 
+// Scale the A4 sheet to fit narrow screens for on-screen viewing only.
+// Print and PDF generation always use the strict 210mm x 297mm layout.
+function fitInvoiceToScreen() {
+    const page = document.querySelector(".invoice-page");
+    if (!page) return;
+    const a4WidthPx = (210 / 25.4) * 96;
+    const available = Math.max(240, document.documentElement.clientWidth - 20);
+    page.style.zoom = String(Math.min(1, available / a4WidthPx));
+}
+
+window.addEventListener("resize", fitInvoiceToScreen);
+window.addEventListener("beforeprint", function () {
+    const page = document.querySelector(".invoice-page");
+    if (page) page.style.zoom = "";
+});
+window.addEventListener("afterprint", fitInvoiceToScreen);
+
 loadInvoicePreview();
+fitInvoiceToScreen();
