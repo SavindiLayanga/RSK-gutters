@@ -476,6 +476,57 @@
     nav.appendChild(link);
   }
 
+  function injectMobileNav() {
+    if (document.getElementById("mobileNavHeader")) return;
+    const sidebar = document.querySelector(".sidebar");
+    if (!sidebar) return;
+
+    const user = currentUser();
+    const header = document.createElement("header");
+    header.id = "mobileNavHeader";
+    header.className = "mobile-header";
+    header.innerHTML =
+      '<button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebarNav">' +
+        "<span></span><span></span><span></span>" +
+      "</button>" +
+      '<div class="mobile-brand">RSK <span>GUTTERS</span></div>' +
+      (user && user.displayName ? '<small class="logout-user">' + String(user.displayName).replace(/[<>&"]/g, "") + "</small>" : "");
+
+    const backdrop = document.createElement("div");
+    backdrop.id = "mobileNavBackdrop";
+    backdrop.className = "mobile-backdrop";
+
+    document.body.insertBefore(header, document.body.firstChild);
+    document.body.appendChild(backdrop);
+    if (!sidebar.id) sidebar.id = "sidebarNav";
+
+    const btn = header.querySelector("#mobileMenuBtn");
+
+    function closeDrawer() {
+      document.body.classList.remove("sidebar-open");
+      btn.setAttribute("aria-expanded", "false");
+      btn.setAttribute("aria-label", "Open navigation menu");
+    }
+
+    btn.addEventListener("click", function () {
+      const open = !document.body.classList.contains("sidebar-open");
+      document.body.classList.toggle("sidebar-open", open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+    });
+
+    backdrop.addEventListener("click", closeDrawer);
+    sidebar.addEventListener("click", function (e) {
+      if (e.target.closest("a")) closeDrawer();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeDrawer();
+    });
+    window.addEventListener("resize", function () {
+      if (window.innerWidth > 768) closeDrawer();
+    });
+  }
+
   global.RskAuth = {
     ensureSeed,
     login,
@@ -489,12 +540,14 @@
     logout,
     requireAuth,
     injectLogoutUi,
+    injectMobileNav,
     hashPassword,
     makePasswordHash
   };
 
   document.addEventListener("DOMContentLoaded", function () {
     if (document.body && document.body.getAttribute("data-auth") === "protected") {
+      injectMobileNav();
       injectLogoutUi();
     }
   });
