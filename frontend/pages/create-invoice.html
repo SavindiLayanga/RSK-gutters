@@ -8,9 +8,9 @@
     <title>Create Invoice | RSK Gutters</title>
 
     <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="../css/responsive.css">
     <link rel="stylesheet" href="../css/form.css">
     <link rel="stylesheet" href="../css/live-preview.css">
+    <link rel="stylesheet" href="../css/responsive.css">
 <script src="../js/auth.js"></script>
     <script>RskAuth.requireAuth("../login.html");</script>
 </head>
@@ -189,7 +189,7 @@
                         <tbody id="itemRows">
 
                             <tr class="item-row">
-                                <td>
+                                <td data-label="Item Description">
                                     <div class="item-picker"></div>
                                     <select class="item-description" required hidden></select>
                                     <input
@@ -202,7 +202,7 @@
                                     <div class="item-custom-swatches" hidden></div>
                                 </td>
 
-                                <td>
+                                <td data-label="Feet">
                                     <input
                                         type="number"
                                         class="item-feet"
@@ -213,7 +213,7 @@
                                     >
                                 </td>
 
-                                <td>
+                                <td data-label="Price (Rs.)">
                                     <input
                                         type="number"
                                         class="item-price"
@@ -224,9 +224,9 @@
                                     >
                                 </td>
 
-                                <td class="item-total">0.00</td>
+                                <td class="item-total" data-label="Total (Rs.)">0.00</td>
 
-                                <td>
+                                <td data-label="Remove">
                                     <button
                                         type="button"
                                         class="remove-item"
