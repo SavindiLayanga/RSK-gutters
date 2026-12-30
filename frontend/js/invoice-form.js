@@ -95,21 +95,21 @@ function createItemRow() {
     const row = document.createElement("tr");
     row.classList.add("item-row");
     row.innerHTML = `
-        <td>
+        <td data-label="Item Description">
             <div class="item-picker"></div>
             <select class="item-description" required hidden>${buildItemOptions()}</select>
             <input type="text" class="item-custom-text" placeholder="Enter custom item description" hidden>
             <input type="hidden" class="item-custom-color" value="">
             <div class="item-custom-swatches" hidden></div>
         </td>
-        <td>
+        <td data-label="Feet">
             <input type="number" class="item-feet" min="0.01" step="0.01" placeholder="0" required>
         </td>
-        <td>
+        <td data-label="Price (Rs.)">
             <input type="number" class="item-price" min="0" step="0.01" placeholder="0.00" required>
         </td>
-        <td class="item-total">0.00</td>
-        <td>
+        <td class="item-total" data-label="Total (Rs.)">0.00</td>
+        <td data-label="Remove">
             <button type="button" class="remove-item">&times;</button>
         </td>
     `;
