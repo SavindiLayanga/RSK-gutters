@@ -411,10 +411,24 @@ body {
         min-width: 210mm !important;
         margin: 0 !important;
         padding: 0 !important;
+        zoom: 1 !important;
         box-shadow: none !important;
         overflow: hidden !important;
         break-after: avoid;
         print-color-adjust: exact;
         -webkit-print-color-adjust: exact;
+    }
+}
+
+/* Screen-only scaling on smaller viewports; print/download remains strict A4 */
+@media screen and (max-width: 900px) {
+    body {
+        min-width: 0;
+        overflow-x: hidden;
+    }
+
+    .preview-toolbar {
+        width: 100%;
+        max-width: 100%;
     }
 }
