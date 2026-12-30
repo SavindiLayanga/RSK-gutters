@@ -283,39 +283,4 @@ td {
     }
 }
 
-@media (max-width: 768px) {
-    .sidebar {
-        width: 190px;
-    }
-
-    .main-content {
-        margin-left: 190px;
-        width: calc(100% - 190px);
-        padding: 25px 18px;
-    }
-
-    .topbar {
-        gap: 15px;
-        align-items: flex-start;
-    }
-}
-
-@media (max-width: 550px) {
-    .sidebar {
-        display: none;
-    }
-
-    .main-content {
-        margin-left: 0;
-        width: 100%;
-        padding: 20px 15px;
-    }
-
-    .stats-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .topbar {
-        flex-direction: column;
-    }
-}
+/* Tablet and mobile breakpoints are handled in responsive.css */
